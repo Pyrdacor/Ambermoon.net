@@ -1147,11 +1147,12 @@ public class GameRenderView : RenderView, IGameRenderView, IDisposable
             realisticLightPositions[i * 4 + 0] = x;
             realisticLightPositions[i * 4 + 1] = y;
             realisticLightPositions[i * 4 + 2] = z;
-            realisticLightPositions[i * 4 + 3] = light.Radius;
+            // A negative radius marks lights which are part of the lightmap (only their flickering is added).
+            realisticLightPositions[i * 4 + 3] = light.InLightmap ? -light.Radius : light.Radius;
             realisticLightColors[i * 4 + 0] = light.R;
             realisticLightColors[i * 4 + 1] = light.G;
             realisticLightColors[i * 4 + 2] = light.B;
-            realisticLightColors[i * 4 + 3] = 1.0f;
+            realisticLightColors[i * 4 + 3] = light.Factor;
         }
 
         void Apply(Texture3DShader shader) => shader.SetRealisticLighting(lighting.AmbientR, lighting.AmbientG, lighting.AmbientB,

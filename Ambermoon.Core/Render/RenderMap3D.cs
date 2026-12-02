@@ -892,6 +892,28 @@ namespace Ambermoon.Render
         internal int StaticLightSourcesVersion { get; private set; } = 0;
 
         /// <summary>
+        /// Changes whenever walls are added or removed (they block the light of the light sources).
+        /// </summary>
+        internal int LightBlockingVersion { get; private set; } = 0;
+
+        /// <summary>
+        /// Returns true if the map block contains a wall which blocks light.
+        /// Transparent walls (like grates) let the light through.
+        /// </summary>
+        internal bool BlocksLight(int mapX, int mapY)
+        {
+            if (Map == null || labdata == null || mapX < 0 || mapY < 0 || mapX >= Map.Width || mapY >= Map.Height)
+                return false;
+
+            uint wallIndex = Map.Blocks[mapX, mapY].WallIndex;
+
+            if (wallIndex == 0 || labdata.Walls.Count == 0)
+                return false;
+
+            return !labdata.Walls[(int)((wallIndex - 1) % (uint)labdata.Walls.Count)].Flags.HasFlag(Tileset.TileFlags.Transparency);
+        }
+
+        /// <summary>
         /// Light sources of the map blocks (walls and objects). They never move.
         /// </summary>
         internal IEnumerable<WorldLightSource> StaticLightSources => blockLightSources.Values.SelectMany(lights => lights);
@@ -1331,6 +1353,7 @@ namespace Ambermoon.Render
             objects.Clear();
             blockLightSources.Clear();
             ++StaticLightSourcesVersion;
+            ++LightBlockingVersion;
             mapCharacters.Clear();
 
             blockCollisionBodies.Clear();
@@ -1874,6 +1897,7 @@ namespace Ambermoon.Render
         {
             uint index = x + y * (uint)Map!.Width;
             bool wallRemoved = false;
+            ++LightBlockingVersion;
 
             if (walls.TryGetValue(index, out List<ISurface3D>? value))
             {

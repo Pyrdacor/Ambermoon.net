@@ -512,7 +512,7 @@ partial class GameCore
                 var info = light.Info;
                 float flicker = LightFactor(time, light.Seed, info);
                 // Static lights are in the lightmap with their base intensity, so only the difference is added.
-                float intensity = info.Intensity * (light.Moving ? flicker : flicker - 1.0f);
+                float intensity = info.Intensity;
 
                 // Lights which are far away or near the light limit fade out so that switching lights is not visible.
                 float fade = Math.Clamp(1.0f - (candidates[i].Score - (maxDistance - 3.0f)) / 3.0f, 0.0f, 1.0f);
@@ -527,7 +527,9 @@ partial class GameCore
                     Radius = info.Radius * Global.DistancePerBlock,
                     R = info.R * intensity,
                     G = info.G * intensity,
-                    B = info.B * intensity
+                    B = info.B * intensity,
+                    Factor = light.Moving ? flicker : flicker - 1.0f,
+                    InLightmap = !light.Moving
                 };
             }
 
@@ -547,6 +549,7 @@ partial class GameCore
     const int LightmapMarginBlocks = 1;
     Map? realisticLightmapMap = null;
     int realisticLightmapVersion = -1;
+    int realisticLightmapBlockingVersion = -1;
 
     void ClearRealisticLightmap()
     {
@@ -565,12 +568,14 @@ partial class GameCore
     void UpdateRealisticLightmap(Map map)
     {
         int version = renderMap3D!.StaticLightSourcesVersion;
+        int blockingVersion = renderMap3D.LightBlockingVersion;
 
-        if (realisticLightmapMap == map && realisticLightmapVersion == version)
+        if (realisticLightmapMap == map && realisticLightmapVersion == version && realisticLightmapBlockingVersion == blockingVersion)
             return;
 
         realisticLightmapMap = map;
         realisticLightmapVersion = version;
+        realisticLightmapBlockingVersion = blockingVersion;
 
         const float texelsPerUnit = LightmapTexelsPerBlock / Global.DistancePerBlock;
         int width = (map.Width + 2 * LightmapMarginBlocks) * LightmapTexelsPerBlock;
@@ -579,6 +584,60 @@ partial class GameCore
         float originX = -LightmapMarginBlocks * Global.DistancePerBlock;
         float originZ = (-map.Height - LightmapMarginBlocks) * Global.DistancePerBlock;
         var light = new float[width * height * 3];
+        const float blockSize = Global.DistancePerBlock;
+        int mapWidth = map.Width;
+        int mapHeight = map.Height;
+        // Map block of a lightmap texel (the margin is outside the map)
+        static int TexelToBlock(int texel) => texel / LightmapTexelsPerBlock - LightmapMarginBlocks;
+        // Walls which block the light (outside the map nothing blocks)
+        var blocking = new bool[mapWidth * mapHeight];
+
+        for (int y = 0; y < mapHeight; ++y)
+        {
+            for (int x = 0; x < mapWidth; ++x)
+                blocking[x + y * mapWidth] = renderMap3D.BlocksLight(x, y);
+        }
+
+        bool IsBlocking(int blockX, int blockY) => blockX >= 0 && blockY >= 0 && blockX < mapWidth && blockY < mapHeight && blocking[blockX + blockY * mapWidth];
+
+        // Walks through the map blocks from the light to the target (both in block units).
+        // The block of the light itself is ignored (lights are in front of walls).
+        bool IsVisible(float fromX, float fromY, float toX, float toY)
+        {
+            int blockX = (int)Math.Floor(fromX);
+            int blockY = (int)Math.Floor(fromY);
+            int targetX = (int)Math.Floor(toX);
+            int targetY = (int)Math.Floor(toY);
+            float dirX = toX - fromX;
+            float dirY = toY - fromY;
+            int stepX = Math.Sign(dirX);
+            int stepY = Math.Sign(dirY);
+            float deltaX = stepX == 0 ? float.MaxValue : Math.Abs(1.0f / dirX);
+            float deltaY = stepY == 0 ? float.MaxValue : Math.Abs(1.0f / dirY);
+            float nextX = stepX == 0 ? float.MaxValue : (stepX > 0 ? blockX + 1 - fromX : fromX - blockX) * deltaX;
+            float nextY = stepY == 0 ? float.MaxValue : (stepY > 0 ? blockY + 1 - fromY : fromY - blockY) * deltaY;
+            int steps = Math.Abs(targetX - blockX) + Math.Abs(targetY - blockY);
+
+            for (int i = 0; i < steps; ++i)
+            {
+                if (nextX < nextY)
+                {
+                    blockX += stepX;
+                    nextX += deltaX;
+                }
+                else
+                {
+                    blockY += stepY;
+                    nextY += deltaY;
+                }
+
+                if (IsBlocking(blockX, blockY))
+                    return false;
+            }
+
+            return true;
+        }
+
 
         foreach (var source in renderMap3D.StaticLightSources)
         {
@@ -594,10 +653,14 @@ partial class GameCore
             int minY = Math.Max(0, (int)Math.Floor((source.Z - radius - originZ) * texelsPerUnit));
             int maxY = Math.Min(height - 1, (int)Math.Ceiling((source.Z + radius - originZ) * texelsPerUnit));
             float radiusSquared = radius * radius;
+            // Position of the light in block units (world z goes from -map height to 0)
+            float lightBlockX = source.X / blockSize;
+            float lightBlockY = source.Z / blockSize + mapHeight;
 
             for (int y = minY; y <= maxY; ++y)
             {
                 float dz = originZ + (y + 0.5f) / texelsPerUnit - source.Z;
+                int blockY = TexelToBlock(y);
 
                 for (int x = minX; x <= maxX; ++x)
                 {
@@ -607,6 +670,14 @@ partial class GameCore
                     if (att <= 0.0f)
                         continue;
 
+                    // Texels inside walls are filled afterwards from the free texels next to them.
+                    if (IsBlocking(TexelToBlock(x), blockY))
+                        continue;
+
+                    if (!IsVisible(lightBlockX, lightBlockY, (x + 0.5f) / LightmapTexelsPerBlock - LightmapMarginBlocks,
+                        (y + 0.5f) / LightmapTexelsPerBlock - LightmapMarginBlocks))
+                        continue;
+
                     att *= att;
                     int index = (x + y * width) * 3;
                     light[index] += r * att;
@@ -614,6 +685,70 @@ partial class GameCore
                     light[index + 2] += b * att;
                 }
             }
+        }
+
+        // The wall faces lie between the texels of a wall and of the free block in front of it.
+        // The texels inside walls get the light of the nearest free texels, so each wall face
+        // only shows the light of its own side and no light shines through walls.
+        var filled = new bool[width * height];
+
+        for (int y = 0; y < height; ++y)
+        {
+            int blockY = TexelToBlock(y);
+
+            for (int x = 0; x < width; ++x)
+                filled[x + y * width] = !IsBlocking(TexelToBlock(x), blockY);
+        }
+
+        var newlyFilled = new List<int>();
+
+        for (int pass = 0; pass < LightmapTexelsPerBlock; ++pass)
+        {
+            newlyFilled.Clear();
+
+            for (int y = 0; y < height; ++y)
+            {
+                for (int x = 0; x < width; ++x)
+                {
+                    int index = x + y * width;
+
+                    if (filled[index])
+                        continue;
+
+                    float r = 0.0f, g = 0.0f, b = 0.0f;
+                    int count = 0;
+
+                    void Add(int neighborIndex)
+                    {
+                        if (!filled[neighborIndex])
+                            return;
+
+                        r += light[neighborIndex * 3];
+                        g += light[neighborIndex * 3 + 1];
+                        b += light[neighborIndex * 3 + 2];
+                        ++count;
+                    }
+
+                    if (x > 0) Add(index - 1);
+                    if (x < width - 1) Add(index + 1);
+                    if (y > 0) Add(index - width);
+                    if (y < height - 1) Add(index + width);
+
+                    if (count == 0)
+                        continue;
+
+                    light[index * 3] = r / count;
+                    light[index * 3 + 1] = g / count;
+                    light[index * 3 + 2] = b / count;
+                    newlyFilled.Add(index);
+                }
+            }
+
+            if (newlyFilled.Count == 0)
+                break;
+
+            foreach (int index in newlyFilled)
+                filled[index] = true;
         }
 
         var data = new byte[width * height * 4];

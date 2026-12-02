@@ -36,6 +36,15 @@ public struct RealisticPointLight
     public float R;
     public float G;
     public float B;
+    /// <summary>
+    /// 3D only: The color is multiplied with this factor in the shader.
+    /// </summary>
+    public float Factor;
+    /// <summary>
+    /// 3D only: The light is part of the lightmap. This light only adds the flickering.
+    /// It is limited by the lightmap so it can't shine through walls.
+    /// </summary>
+    public bool InLightmap;
 }
 
 /// <summary>
