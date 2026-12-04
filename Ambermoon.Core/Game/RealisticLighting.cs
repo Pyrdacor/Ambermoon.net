@@ -81,6 +81,7 @@ partial class GameCore
     internal void RealisticLightingChanged()
     {
         realisticAmbientInitialized = false;
+        layout?.UpdateLightingIcon();
 
         if (!RealisticLightingEnabled)
             DisableRealisticLighting();

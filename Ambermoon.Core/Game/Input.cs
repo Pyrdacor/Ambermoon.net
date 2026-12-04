@@ -828,6 +828,10 @@ partial class GameCore
             {
                 ToggleImmersivePortraits();
             }
+            else if (char.ToLower(keyChar) == 'l' && Ingame)
+            {
+                ToggleRealisticLighting();
+            }
         }
     }
 
