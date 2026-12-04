@@ -1273,13 +1273,32 @@ namespace Ambermoon.UI
         const int OptionCount = 25;
         const int OptionsPerPage = 7;
 
+        // The option indices are the indices of the option names. The pages group the options
+        // logically. Each page has at most OptionsPerPage options.
+        static readonly int[][] OptionPages =
+        [
+            [0, 1, 16, 2, 3], // sound and screen: music, volume, external music, resolution, fullscreen
+            [4, 5, 6, 12, 13, 24], // graphics: filter, overlay, effect, floor and ceiling, fog, realistic lighting
+            [8, 9, 7, 23], // controls and battle: 3D movement, turn with arrow keys, battle speed, auto battle
+            [10, 11, 14, 21, 15, 22], // game and interface: tooltips, runes as text, save/load info, additional saves, cheats
+            [17, 18, 19, 20], // game start: logos and intros
+        ];
+
+        static readonly ImmutableDictionary<GameLanguage, string[]> OptionPageNames = new Dictionary<GameLanguage, string[]>
+        {
+            { GameLanguage.German, ["Ton und Bildschirm", "Grafik", "Steuerung und Kampf", "Spiel und Anzeige", "Spielstart"] },
+            { GameLanguage.English, ["Sound and screen", "Graphics", "Controls and battle", "Game and interface", "Game start"] },
+            { GameLanguage.French, ["Son et écran", "Graphismes", "Commandes et combat", "Jeu et interface", "Démarrage"] },
+            { GameLanguage.Polish, ["Dźwięk i ekran", "Grafika", "Sterowanie i walka", "Gra i interfejs", "Start gry"] },
+            { GameLanguage.Czech, ["Zvuk a obrazovka", "Grafika", "Ovládání a boj", "Hra a rozhraní", "Spuštění hry"] },
+        }.ToImmutableDictionary();
+
         static readonly ImmutableDictionary<GameLanguage, string[]> OptionNames = new Dictionary<GameLanguage, string[]>
         {
             {
                 GameLanguage.German,
                 new string[OptionCount]
                 {
-                    // Page 1
                     "Musik",
                     "Lautstärke",
                     "Auflösung",
@@ -1287,7 +1306,6 @@ namespace Ambermoon.UI
                     "Grafikfilter",
                     "Grafikoverlay",
                     "Effekt",
-                    // Page 2
                     "Kampfgeschwindigkeit",
                     "3D-Bewegung",
                     "Drehen mit Pfeiltasten",
@@ -1295,7 +1313,6 @@ namespace Ambermoon.UI
                     "Stats Tooltips anzeigen",
                     "3D Boden und Decke",
                     "3D Distanz-Nebel",
-                    // Page 3
                     "Runen als Text anzeigen",
                     "Zusätzliche Spielstände",
                     "Externe Musik",
@@ -1303,7 +1320,6 @@ namespace Ambermoon.UI
                     "Fantasy Intro zeigen",
                     "Intro anzeigen",
                     "Advanced Logo zeigen",
-                    // Page 4
                     "Info beim Speichern/Laden",
                     "Cheats aktivieren",
                     "Auto-Kampf",
@@ -1314,7 +1330,6 @@ namespace Ambermoon.UI
                 GameLanguage.English,
                 new string[OptionCount]
                 {
-                    // Page 1
                     "Music",
                     "Volume",
                     "Resolution",
@@ -1322,7 +1337,6 @@ namespace Ambermoon.UI
                     "Graphic filter",
                     "Graphic overlay",
                     "Effect",
-                    // Page 2
                     "Battle speed",
                     "3D Movement",
                     "Turn with arrow keys",
@@ -1330,7 +1344,6 @@ namespace Ambermoon.UI
                     "Show stats tooltips",
                     "3D floor and ceiling",
                     "3D distance fog",
-                    // Page 3
                     "Show runes as text",
                     "Additional saveslots",
                     "External music",
@@ -1338,7 +1351,6 @@ namespace Ambermoon.UI
                     "Show fantasy intro",
                     "Show intro",
                     "Show advanced logo",
-                    // Page 4
                     "Show save/load info",
                     "Enable cheats",
                     "Auto-Battle",
@@ -1349,7 +1361,6 @@ namespace Ambermoon.UI
                 GameLanguage.French,
                 new string[OptionCount]
                 {
-                    // Page 1
                     "Musique",
                     "Volume",
                     "Résolution",
@@ -1357,7 +1368,6 @@ namespace Ambermoon.UI
                     "Filtre graphique",
                     "Incrustation graphique",
                     "Effet",
-                    // Page 2
                     "Vitesse de combat",
                     "Mouvement 3D",
                     "Tourner avec flèches",
@@ -1365,7 +1375,6 @@ namespace Ambermoon.UI
                     "Infobulles des statistiques",
                     "Sol et plafond en 3D",
                     "Brouillard de distance 3D",
-                    // Page 3
                     "Afficher les runes en texte",
                     "Sauvegardes additionnelles",
                     "Musique externe",
@@ -1373,7 +1382,6 @@ namespace Ambermoon.UI
                     "Afficher fantasy intro",
                     "Afficher intro",
                     "Afficher advanced logo",
-                    // Page 4
                     "Messages de sauvegarde",
                     "Activer les cheats",
                     "Combat automatique",
@@ -1384,7 +1392,6 @@ namespace Ambermoon.UI
                 GameLanguage.Polish,
                 new string[OptionCount]
                 {
-                    // Page 1
                     "Muzyka",
                     "Głośność",
                     "Rozdzielczość",
@@ -1392,7 +1399,6 @@ namespace Ambermoon.UI
                     "Filtr graficzny",
                     "Nakładka graficzna",
                     "Efekt",
-                    // Page 2
                     "Szybkość walki",
                     "Ruch 3D",
                     "Obrót strzałkami",
@@ -1400,7 +1406,6 @@ namespace Ambermoon.UI
                     "Pokaż opisy statystyk",
                     "Podłoga i sufit 3D",
                     "Mgła dystansowa 3D",
-                    // Page 3
                     "Pokaż runy jako tekst",
                     "Dodatkowe miejsca zapisu",
                     "Zewnętrzna muzyka",
@@ -1408,7 +1413,6 @@ namespace Ambermoon.UI
                     "Pokaż fantasy intro",
                     "Pokaż intro",
                     "Pokaż advanced logo",
-                    // Page 4
                     "Pokaż inf. zapis/odczyt",
                     "Włącz cheaty",
                     "Automatyczna walka",
@@ -1419,7 +1423,6 @@ namespace Ambermoon.UI
                 GameLanguage.Czech,
                 new string[OptionCount]
                 {
-                    // Page 1
                     "Hudba",
                     "Hlasitost",
                     "Rozlišení",
@@ -1427,7 +1430,6 @@ namespace Ambermoon.UI
                     "Grafický filtr",
                     "Grafické překrytí",
                     "Efekty",
-                    // Page 2
                     "Rychlost boje",
                     "3D pohyb",
                     "Otáčení pomocí šipek",
@@ -1435,7 +1437,6 @@ namespace Ambermoon.UI
                     "Zobrazit popisky statistik",
                     "3D podlaha a strop",
                     "Vzdálenost 3D mlhy",
-                    // Page 3
                     "Zobrazit runy jako text",
                     "Další pozice pro uložení",
                     "Externí hudba",
@@ -1443,7 +1444,6 @@ namespace Ambermoon.UI
                     "Zobrazit fantasy intro",
                     "Zobrazit intro",
                     "Zobrazit advanced logo",                    
-                    // Page 4
                     "Info o uložení/nahrání",
                     "Povolit cheaty",
                     "Automatický boj",
@@ -1652,9 +1652,25 @@ namespace Ambermoon.UI
             int page = 0;
 
             OpenPopup(new Position(48, 62), 14, 7, true, false);
-            activePopup!.AddText(new Rect(56, 78, 208, 6), game.DataNameProvider.OptionsHeader, TextColor.BrightGray, TextAlign.Center);
+            var pageNames = OptionPageNames.TryGetValue(game.GameLanguage, out var names) ? names : OptionPageNames[GameLanguage.English];
+            // The header of the game data might already end with a colon ("Optionen:").
+            string optionsHeader = game.DataNameProvider.OptionsHeader.TrimEnd().TrimEnd(':').TrimEnd();
+            string GetHeader() => $"{optionsHeader}: {pageNames[page]}";
+            var header = activePopup!.AddText(new Rect(56, 78, 208, 6), GetHeader(), TextColor.BrightGray, TextAlign.Center);
 
             var optionNames = OptionNames[game.GameLanguage];
+            // page and row of each option
+            var optionPage = new int[OptionCount];
+            var optionRow = new int[OptionCount];
+
+            for (int p = 0; p < OptionPages.Length; ++p)
+            {
+                for (int r = 0; r < OptionPages[p].Length; ++r)
+                {
+                    optionPage[OptionPages[p][r]] = p;
+                    optionRow[OptionPages[p][r]] = r;
+                }
+            }
             bool changedConfiguration = false;
             bool windowChange = false; // an option was changed that affects the window (screen ratio, resolution, fullscreen)
             ListBox? listBox = null;
@@ -1676,7 +1692,8 @@ namespace Ambermoon.UI
 
             void AddOption(Action<int, string>? action) => options.Add(KeyValuePair.Create("", action));
 
-            // Page 1
+            // in the order of the option indices (the pages are defined by OptionPages)
+
             AddOption((index, _) => ToggleMusic());
             AddOption((index, _) => ToggleVolume());
             AddOption(game.CoreConfiguration.WindowMode != WindowMode.Normal || game.CoreConfiguration.IsMobile ? null : ToggleResolutionAction);
@@ -1684,7 +1701,6 @@ namespace Ambermoon.UI
             AddOption(RenderView.AllowFramebuffer ? ((index, _) => ToggleGraphicFilter()) : nullOptionAction);
             AddOption(RenderView.AllowFramebuffer ? ((index, _) => ToggleGraphicFilterAddition()) : nullOptionAction);
             AddOption(RenderView.AllowEffects ? ((index, _) => ToggleEffects()) : nullOptionAction);
-            // Page 2
             AddOption((index, _) => ToggleBattleSpeed());
             AddOption(game.CoreConfiguration.IsMobile ? null : (index, _) => Toggle3DMovement());
             AddOption(game.CoreConfiguration.IsMobile ? null : (index, _) => ToggleTurnWithArrowKeys());
@@ -1692,7 +1708,6 @@ namespace Ambermoon.UI
             AddOption((index, _) => TogglePlayerStatsTooltips());
             AddOption((index, _) => ToggleFloorAndCeiling());
             AddOption(game.CoreConfiguration.ShowFloor && game.CoreConfiguration.ShowCeiling ? ((index, _) => ToggleFog()) : nullOptionAction);
-            // Page 3
             AddOption((index, _) => ToggleAutoDerune());
             AddOption(game.CoreConfiguration.IsMobile ? null : (index, _) => ToggleExtendedSaves());
             AddOption(game.CoreConfiguration.IsMobile ? null : (index, _) => ToggleExternalMusic());
@@ -1700,21 +1715,19 @@ namespace Ambermoon.UI
             AddOption((index, _) => ToggleFantasyIntro());
             AddOption((index, _) => ToggleIntro());
             AddOption((index, _) => ToggleAdvancedLogo());
-            // Page 4
             AddOption((index, _) => ToggleSaveLoadInfo());
             AddOption((index, _) => ToggleCheats());
             AddOption((index, _) => ToggleAutoBattle());
             AddOption((index, _) => ToggleRealisticLighting());
 
-            void UpdateFullscreenOption()
-            {
-                if (page == 0)
-                    FullscreenUpdated();
-            }
+            void UpdateFullscreenOption() => FullscreenUpdated();
 
             FullscreenOptionUpdateRequested += UpdateFullscreenOption;
 
-            listBox = activePopup.AddOptionsListBox([.. options.Take(OptionsPerPage)]);
+            List<KeyValuePair<string, Action<int, string>?>> GetPageOptions() => [.. Enumerable.Range(0, OptionsPerPage)
+                .Select(row => row < OptionPages[page].Length ? options[OptionPages[page][row]] : KeyValuePair.Create("", (Action<int, string>?)null))];
+
+            listBox = activePopup.AddOptionsListBox(GetPageOptions());
 
             string GetResolutionString()
             {
@@ -1723,11 +1736,10 @@ namespace Ambermoon.UI
             }
             void SetOptionString(int optionIndex, string value)
             {
-                int index = optionIndex - page * OptionsPerPage;
-
-                if (index < 0 || index >= OptionsPerPage)
+                if (optionPage[optionIndex] != page)
                     return;
 
+                int index = optionRow[optionIndex];
                 var optionString = optionNames[optionIndex];
                 int remainingSpace = 31 - optionString.Length - value.Length;
                 optionString += new string(' ', remainingSpace);
@@ -1736,12 +1748,10 @@ namespace Ambermoon.UI
             }
             void SetOptionAction(int optionIndex, Action<int, string>? action)
             {
-                int index = optionIndex - page * OptionsPerPage;
+                options[optionIndex] = KeyValuePair.Create(options[optionIndex].Key, action);
 
-                if (index < 0 || index >= OptionsPerPage)
-                    return;
-
-                listBox!.SetItemAction(index, action);
+                if (optionPage[optionIndex] == page)
+                    listBox!.SetItemAction(optionRow[optionIndex], action);
             }
             string GetFloorAndCeilingValueString()
             {
@@ -1761,7 +1771,6 @@ namespace Ambermoon.UI
 
                 return FloorAndCeilingValues[game.GameLanguage][index];
             }
-            // Page 1
             void SetMusic() => SetOptionString(0, game.CoreConfiguration.Music ? on : off);
             void SetVolume() => SetOptionString(1, Util.Limit(0, game.CoreConfiguration.Volume, 100).ToString());
             void SetResolution() => SetOptionString(2, GetResolutionString());
@@ -1769,7 +1778,6 @@ namespace Ambermoon.UI
             void SetGraphicFilter() => SetOptionString(4, game.CoreConfiguration.GraphicFilter == GraphicFilter.None ? off : game.CoreConfiguration.GraphicFilter.ToString());
             void SetGraphicFilterOverlay() => SetOptionString(5, game.CoreConfiguration.GraphicFilterOverlay == GraphicFilterOverlay.None ? off : game.CoreConfiguration.GraphicFilterOverlay.ToString());
             void SetEffects() => SetOptionString(6, game.CoreConfiguration.Effects == Effects.None ? off : game.CoreConfiguration.Effects.ToString());
-            // Page 2
             void SetBattleSpeed() => SetOptionString(7, game.CoreConfiguration.BattleSpeed == 0 ? DefaultBattleSpeedName[game.GameLanguage] : $"+{game.CoreConfiguration.BattleSpeed}%");
             void Set3DMovement() => SetOptionString(8, Movement3DValues[game.GameLanguage][Util.Limit(0, (int)game.CoreConfiguration.Movement3D, 1)]);
             void SetTurnWithArrowKeys() => SetOptionString(9, game.CoreConfiguration.TurnWithArrowKeys ? on : off);
@@ -1777,7 +1785,6 @@ namespace Ambermoon.UI
             void SetPlayerStatsTooltips() => SetOptionString(11, game.CoreConfiguration.ShowPlayerStatsTooltips ? on : off);
             void SetFloorAndCeiling() => SetOptionString(12, GetFloorAndCeilingValueString());
             void SetFog() => SetOptionString(13, game.CoreConfiguration.ShowFog ? on : off);
-            // Page 3
             void SetAutoDerune() => SetOptionString(14, game.CoreConfiguration.AutoDerune ? on : off);
             void SetExtendedSaves() => SetOptionString(15, game.CoreConfiguration.ExtendedSavegameSlots ? on : off);
             void SetExternalMusic() => SetOptionString(16, game.CoreConfiguration.ExternalMusic ? on : off);
@@ -1785,7 +1792,6 @@ namespace Ambermoon.UI
             void SetFantasyIntro() => SetOptionString(18, game.CoreConfiguration.ShowFantasyIntro ? on : off);
             void SetIntro() => SetOptionString(19, game.CoreConfiguration.ShowIntro ? on : off);
             void SetAdvancedLogo() => SetOptionString(20, game.CoreConfiguration.ShowAdvancedLogo ? on : off);
-            // Page 4
             void SetSaveLoadInfo() => SetOptionString(21, game.CoreConfiguration.ShowSaveLoadMessage ? on : off);
             void SetCheats() => SetOptionString(22, cheatsEnabled ? on : off);
             void SetAutoBattle() => SetOptionString(23, AutoBattleOptions[game.GameLanguage][Util.Limit(0, game.CoreConfiguration.AutoBattleRounds / 5, 3)]);
@@ -1793,45 +1799,35 @@ namespace Ambermoon.UI
 
             void UpdateShowFogOption() => SetOptionAction(13, game.CoreConfiguration.ShowFloor && game.CoreConfiguration.ShowCeiling ? ((index, _) => ToggleFog()) : nullOptionAction);
 
+            // The setters only change the options of the current page.
             void ShowOptions()
             {
-                switch (page)
-                {
-                    default:
-                    case 0:
-                        SetMusic();
-                        SetVolume();
-                        SetResolution();
-                        SetFullscreen();
-                        SetGraphicFilter();
-                        SetGraphicFilterOverlay();
-                        SetEffects();
-                        break;
-                    case 1:
-                        SetBattleSpeed();
-                        Set3DMovement();
-                        SetTurnWithArrowKeys();
-                        SetTooltips();
-                        SetPlayerStatsTooltips();
-                        SetFloorAndCeiling();
-                        SetFog();
-                        break;
-                    case 2:
-                        SetAutoDerune();
-                        SetExtendedSaves();
-                        SetExternalMusic();
-                        SetPyrdacorLogo();
-                        SetFantasyIntro();
-                        SetIntro();
-                        SetAdvancedLogo();
-                        break;
-                    case 3:
-                        SetSaveLoadInfo();
-                        SetCheats();
-                        SetAutoBattle();
-                        SetRealisticLighting();
-                        break;
-                }
+                header.SetText(RenderView.TextProcessor.CreateText(GetHeader()));
+                SetMusic();
+                SetVolume();
+                SetResolution();
+                SetFullscreen();
+                SetGraphicFilter();
+                SetGraphicFilterOverlay();
+                SetEffects();
+                SetBattleSpeed();
+                Set3DMovement();
+                SetTurnWithArrowKeys();
+                SetTooltips();
+                SetPlayerStatsTooltips();
+                SetFloorAndCeiling();
+                SetFog();
+                SetAutoDerune();
+                SetExtendedSaves();
+                SetExternalMusic();
+                SetPyrdacorLogo();
+                SetFantasyIntro();
+                SetIntro();
+                SetAdvancedLogo();
+                SetSaveLoadInfo();
+                SetCheats();
+                SetAutoBattle();
+                SetRealisticLighting();
             }
 
             void ToggleMusic()
@@ -1880,8 +1876,7 @@ namespace Ambermoon.UI
             }
             void FullscreenUpdated()
             {
-                listBox!.SetItemAction(2, game.CoreConfiguration.WindowMode != WindowMode.Normal ? null : (Action<int, string>)ToggleResolutionAction);
-                options[2] = KeyValuePair.Create(options[2].Key, game.CoreConfiguration.WindowMode != WindowMode.Normal || game.CoreConfiguration.IsMobile ? null : (Action<int, string>)ToggleResolutionAction);
+                SetOptionAction(2, game.CoreConfiguration.WindowMode != WindowMode.Normal || game.CoreConfiguration.IsMobile ? null : (Action<int, string>)ToggleResolutionAction);
 
                 if (game.CoreConfiguration.WindowMode == WindowMode.Normal)
                     SetResolution();
@@ -2063,38 +2058,32 @@ namespace Ambermoon.UI
             changePageButton.InstantAction = false;
             changePageButton.LeftClickAction = () =>
             {
-                int numPages = (options.Count + OptionsPerPage - 1) / OptionsPerPage;
-                page = (page + 1) % numPages;
+                page = (page + 1) % OptionPages.Length;
                 PageChanged();
             };
             changePageButton.Visible = true;
 
             activePopup.Scrolled += down =>
             {
-                int numPages = (options.Count + OptionsPerPage - 1) / OptionsPerPage;
+                int numPages = OptionPages.Length;
 
                 if (down)
                     page = (page + 1) % numPages;
                 else
-                    page = (page + numPages + 1) % numPages;
+                    page = (page + numPages - 1) % numPages;
 
                 PageChanged();
             };
 
             void PageChanged()
             {
-                var visibleOptions = options.Skip(page * OptionsPerPage).Take(OptionsPerPage).ToList();
+                var visibleOptions = GetPageOptions();
                 for (int i = 0; i < OptionsPerPage; ++i)
                 {
-                    if (i >= visibleOptions.Count)
-                    {
+                    if (i >= OptionPages[page].Length)
                         listBox.SetItemText(i, "");
-                        listBox.SetItemAction(i, null);
-                    }
-                    else
-                    {
-                        listBox.SetItemAction(i, visibleOptions[i].Value);
-                    }
+
+                    listBox.SetItemAction(i, visibleOptions[i].Value);
                 }
                 ShowOptions();
             }
