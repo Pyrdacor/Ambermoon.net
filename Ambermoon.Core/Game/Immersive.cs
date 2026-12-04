@@ -35,6 +35,20 @@ partial class GameCore
     }
 
     /// <summary>
+    /// The realistic lighting can be toggled on maps with the key L or the torch icon at the upper right.
+    /// </summary>
+    public void ToggleRealisticLighting()
+    {
+        if (!Ingame || WindowActive || layout.PopupActive || layout.OptionMenuOpen || !InputEnable ||
+            allInputDisabled || BattleActive || layout.IsDragging || CursorType > Data.CursorType.Wait ||
+            (layout.Type != LayoutType.Map2D && layout.Type != LayoutType.Map3D))
+            return;
+
+        CoreConfiguration.RealisticLighting = !CoreConfiguration.RealisticLighting;
+        RealisticLightingChanged();
+    }
+
+    /// <summary>
     /// In the immersive mode the portraits can be expanded or collapsed with the key P
     /// or the small arrow below the immersive icon.
     /// </summary>

@@ -81,8 +81,14 @@ namespace Ambermoon.UI
         // In the immersive mode both icons move up to the names.
         public const int IconY = 8;
         public const int ImmersiveIconY = 0;
-        public Rect ImmersiveIconArea => new(Global.VirtualScreenWidth - ImmersiveGraphics.IconSize, ImmersiveActive ? immersiveTopIconY : IconY,
+        // In the normal mode the immersive icon and the lighting icon share the corner right of the portraits.
+        const int NormalImmersiveIconY = 1;
+        const int NormalLightingIconY = 19;
+        public Rect ImmersiveIconArea => new(Global.VirtualScreenWidth - ImmersiveGraphics.IconSize, ImmersiveActive ? immersiveTopIconY : NormalImmersiveIconY,
             ImmersiveGraphics.IconSize, ImmersiveGraphics.IconSize + 2);
+        // The icon to toggle the realistic lighting is below the immersive icon (in the immersive mode below the portraits arrow).
+        public Rect LightingIconArea => new(Global.VirtualScreenWidth - ImmersiveGraphics.IconSize,
+            ImmersiveActive ? ImmersivePortraitsArrowArea.Bottom + 2 : NormalLightingIconY, ImmersiveGraphics.IconSize, ImmersiveGraphics.IconSize);
         // the background of the names (if the portraits are collapsed) and the bar
         Rect ImmersiveTopBackgroundArea
         {
@@ -94,6 +100,9 @@ namespace Ambermoon.UI
         }
         static readonly Render.Color ImmersiveBackgroundColor = new(16, 15, 12, 95);
         ILayerSprite? immersiveIcon = null;
+        ILayerSprite? lightingIcon = null;
+        Tooltip? lightingIconTooltip = null;
+        public bool LightingIconVisible => lightingIcon?.Visible == true;
 
         /// <summary>
         /// The icon is only available on maps.
@@ -226,6 +235,9 @@ namespace Ambermoon.UI
             if (ImmersiveIconVisible && ImmersiveIconArea.Contains(position))
                 return true;
 
+            if (LightingIconVisible && LightingIconArea.Contains(position))
+                return true;
+
             if (ButtonPageArrowVisible && ButtonPageArrowClickArea.Contains(position))
                 return true;
 
@@ -260,6 +272,14 @@ namespace Ambermoon.UI
             {
                 if (buttons == MouseButtons.Left)
                     game.ToggleImmersiveMode();
+
+                return true;
+            }
+
+            if (LightingIconVisible && LightingIconArea.Contains(position))
+            {
+                if (buttons == MouseButtons.Left)
+                    game.ToggleRealisticLighting();
 
                 return true;
             }
@@ -367,6 +387,38 @@ namespace Ambermoon.UI
             game.SetQuestLogIconY(active ? immersiveTopIconY : IconY);
 
             UpdateImmersivePortraitsArrow(active && !OptionMenuOpen);
+            UpdateLightingIcon();
+        }
+
+        /// <summary>
+        /// Shows the lighting icon on maps. It shows a burning torch if the realistic lighting is active.
+        /// </summary>
+        public void UpdateLightingIcon()
+        {
+            if (lightingIcon == null)
+                lightingIcon = CreateImmersiveIcon(LightingIconArea);
+
+            var area = LightingIconArea;
+            lightingIcon.TextureAtlasOffset = TextureAtlasManager.Instance.GetOrCreate(Layer.Misc)!.GetOffset(game.CoreConfiguration.RealisticLighting
+                ? ImmersiveGraphics.LightingOnGraphicIndex : ImmersiveGraphics.LightingOffGraphicIndex);
+            bool visible = (Type == LayoutType.Map2D || Type == LayoutType.Map3D) && !(ImmersiveActive && OptionMenuOpen);
+            lightingIcon.Visible = visible;
+            lightingIcon.X = area.X;
+            lightingIcon.Y = area.Y;
+
+            if (lightingIconTooltip == null || !tooltips.Contains(lightingIconTooltip))
+            {
+                lightingIconTooltip = AddTooltip(area, ImmersiveGraphics.GetLightingTooltip(game.GameLanguage), TextColor.White);
+                lightingIconTooltip.ShowBelow = true;
+            }
+
+            lightingIconTooltip.Area = area;
+            // tooltips of controls are not useful on mobile devices (a tap triggers the control)
+            bool tooltipEnabled = visible && !game.CoreConfiguration.IsMobile;
+            lightingIconTooltip.Enabled = tooltipEnabled;
+
+            if (!tooltipEnabled && activeTooltip == lightingIconTooltip)
+                HideTooltip();
         }
 
         void UpdateImmersivePortraitsArrow(bool visible)

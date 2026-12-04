@@ -44,6 +44,9 @@ public static class ImmersiveGraphics
     // small arrows (8x6) to expand or collapse the portraits in the immersive mode
     public const uint PortraitsArrowUpGraphicIndex = 1007u;
     public const uint PortraitsArrowDownGraphicIndex = 1008u;
+    // the torch icon below the immersive icon toggles the realistic lighting
+    public const uint LightingOnGraphicIndex = 1009u;
+    public const uint LightingOffGraphicIndex = 1010u;
     public const int IconSize = 16;
 
     // Same style as the button page arrow (UI palette colors 29 and 31).
@@ -77,6 +80,28 @@ public static class ImmersiveGraphics
         "DWWWWD....DWWWWD",
         "DWWWWD....DWWWWD",
         "DDDDDD....DDDDDD",
+    ];
+
+    // . = transparent, D = dark outline, W = bright, G = gray, L/Y/O = flame (light yellow, yellow, orange)
+    // If the lighting is off, the flame is gray.
+    static readonly string[] LightingIcon =
+    [
+        "................",
+        ".......DD.......",
+        "......DLLD......",
+        "......DLLD......",
+        ".....DLYYLD.....",
+        ".....DYLLYD.....",
+        "....DYOLLOYD....",
+        "....DYOLLOYD....",
+        ".....DYOOYD.....",
+        "......DDDD......",
+        "......DWGD......",
+        "......DWGD......",
+        "......DWGD......",
+        "......DWGD......",
+        "......DWGD......",
+        "......DDDD......",
     ];
 
     static readonly string[] ArrowLeft =
@@ -122,6 +147,42 @@ public static class ImmersiveGraphics
 
     public static string GetPortraitsTooltip(GameLanguage gameLanguage) =>
         portraitsTooltips.TryGetValue(gameLanguage, out var tooltip) ? tooltip : portraitsTooltips[GameLanguage.English];
+
+    static readonly Dictionary<GameLanguage, string> lightingTooltips = new()
+    {
+        { GameLanguage.English, "Realistic lighting (L)" },
+        { GameLanguage.German, "Realistische Beleuchtung (L)" },
+        { GameLanguage.French, "Éclairage réaliste (L)" },
+        { GameLanguage.Polish, "Realistyczne oświetlenie (L)" },
+        { GameLanguage.Czech, "Realistické osvětlení (L)" },
+    };
+
+    public static string GetLightingTooltip(GameLanguage gameLanguage) =>
+        lightingTooltips.TryGetValue(gameLanguage, out var tooltip) ? tooltip : lightingTooltips[GameLanguage.English];
+
+    static Graphic CreateLightingGraphic(bool on)
+    {
+        var graphic = new Graphic(IconSize, IconSize, 0);
+
+        for (int y = 0; y < IconSize; ++y)
+        {
+            for (int x = 0; x < IconSize; ++x)
+            {
+                graphic.Data[x + y * IconSize] = LightingIcon[y][x] switch
+                {
+                    'D' => (byte)TextColor.VeryDarkGray,
+                    'W' => (byte)TextColor.BrightGray,
+                    'G' => (byte)TextColor.Gray,
+                    'L' => (byte)(on ? TextColor.LightYellow : TextColor.Gray),
+                    'Y' => (byte)(on ? TextColor.Yellow : TextColor.DarkerGray),
+                    'O' => (byte)(on ? TextColor.Orange : TextColor.DarkGray),
+                    _ => 0 // transparent
+                };
+            }
+        }
+
+        return graphic;
+    }
 
     static Graphic CreateSmallArrow(string[] rows, bool flipVertically)
     {
@@ -321,7 +382,9 @@ public static class ImmersiveGraphics
     {
         var graphics = new Dictionary<uint, Graphic>
         {
-            { ImmersiveIconGraphicIndex, CreateGraphic(ImmersiveIcon, false) }
+            { ImmersiveIconGraphicIndex, CreateGraphic(ImmersiveIcon, false) },
+            { LightingOnGraphicIndex, CreateLightingGraphic(true) },
+            { LightingOffGraphicIndex, CreateLightingGraphic(false) }
         };
 
         if (cursorGraphics != null && cursorGraphics.Count > (int)CursorType.ArrowRight &&
