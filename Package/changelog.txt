@@ -1,3 +1,16 @@
+Version 1.17
+============
+
+- New option 'Realistic lighting' (active by default, on the graphics page of the options)
+- Realistic lighting: The light spell lights a flickering torch cone in front of the party in 3D and a soft light circle around it in 2D, the range depends on the spell level
+- Realistic lighting: Torches, candles, fireplaces, braziers, lava, glowing orbs, wall lamps, glowing plants and many other objects emit colored light, some of them flicker or pulse
+- Realistic lighting: Dungeons are dark apart from the light sources, walls block the light
+- Realistic lighting: Day and night change smoothly with colored light (dark blue nights, golden sunsets) instead of palette steps, 3D towns follow the daytime as well
+- Realistic lighting: Lamps of map characters follow their position and visibility (e.g. at different daytimes), tile changes add or remove lights
+- Realistic lighting: The torch icon below the immersive icon or the key L toggles the realistic lighting on maps
+- The options are grouped on five pages (sound and screen, graphics, controls and battle, game and interface, game start), scrolling up shows the previous page
+- Cheat console: The command 'lightinfo' shows the graphics at and in front of the party with their indices and light
+
 Version 1.16
 ============
 

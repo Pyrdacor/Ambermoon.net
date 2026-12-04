@@ -8,8 +8,8 @@
 		<Nullable>disable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<ApplicationId>com.pyrdacor.AmbermoonAndroid</ApplicationId>
-		<ApplicationVersion>124</ApplicationVersion>
-		<ApplicationDisplayVersion>1.16.1</ApplicationDisplayVersion>
+		<ApplicationVersion>125</ApplicationVersion>
+		<ApplicationDisplayVersion>1.17.0</ApplicationDisplayVersion>
 		<Configurations>Debug;Release</Configurations>
 		<GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
 		<SignAssembly>False</SignAssembly>
