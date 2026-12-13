@@ -82,6 +82,11 @@ public class RealisticLighting3D
     /// </summary>
     public readonly RealisticPointLight[] Lights = new RealisticPointLight[MaxLights];
     public int LightCount = 0;
+    /// <summary>
+    /// The light sources of the map (lightmap and lights) are multiplied with this factor.
+    /// They are weaker in bright environments, like the torch.
+    /// </summary>
+    public float MapLightFactor = 1.0f;
 }
 
 /// <summary>

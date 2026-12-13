@@ -100,6 +100,7 @@ partial class GameCore
             if (changed && renderMap3D != null)
             {
                 renderMap3D.RefreshView();
+                renderMap3D.UpdateCameraHeight();
                 UpdateLight(); // recreates the sky
             }
         }

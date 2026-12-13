@@ -921,7 +921,8 @@ namespace Ambermoon.Render
         /// <summary>
         /// Self-illumination of a billboard which emits light.
         /// </summary>
-        internal static float EmissiveFor(LightSourceInfo info) => Math.Clamp(info.Intensity * Math.Max(info.R, Math.Max(info.G, info.B)) * 1.2f, 0.0f, 1.0f);
+        internal static float EmissiveFor(LightSourceInfo info) => info.Glow >= 0.0f ? Math.Min(info.Glow, 1.0f)
+            : Math.Clamp(info.Intensity * Math.Max(info.R, Math.Max(info.G, info.B)) * 1.2f, 0.0f, 1.0f);
 
         readonly List<WorldLightSource> characterLightSources = [];
 
@@ -1298,8 +1299,26 @@ namespace Ambermoon.Render
 
         public static float GetLevitatingStepSize() => ReferenceWallHeight / (BlockSize * 40.0f);
 
+        /// <summary>
+        /// Additional eye height in the immersive mode (in relation to a full wall height).
+        /// The wide view makes the party look smaller otherwise.
+        /// </summary>
+        const float ImmersiveEyeHeight = 0.05f;
+        Race? cameraRace = null;
+
+        /// <summary>
+        /// Applies the camera height again, e.g. after the immersive mode was toggled.
+        /// </summary>
+        public void UpdateCameraHeight()
+        {
+            if (cameraRace != null)
+                SetCameraHeight(cameraRace.Value);
+        }
+
         public void SetCameraHeight(Race race)
         {
+            cameraRace = race;
+
             // Race-dependent additional height
             // in relation to a full wall height.
             float add = race switch
@@ -1317,6 +1336,9 @@ namespace Ambermoon.Render
                 Race.Monster => -0.04f,     // AA: 180
                 _ => 0.0f
             };
+
+            if (Global.Map3DViewHeight > Global.DefaultMap3DViewHeight)
+                add += ImmersiveEyeHeight;
 
             camera!.GroundY = (-0.5f - add) * ReferenceWallHeight / BlockSize;
             camera.UpdatePosition();
@@ -1690,6 +1712,8 @@ namespace Ambermoon.Render
 
             float wallHeight = WallHeight;
             float extrude = 8.0f * ExtrudeStep;
+            // Several lights of the same texture in one block (e.g. three lightnings) are together as bright as one.
+            var sameLightCount = obj.SubObjects.GroupBy(o => o.Object.TextureIndex).ToDictionary(g => g.Key, g => g.Count());
 
             foreach (var subObject in obj.SubObjects)
             {
@@ -1728,7 +1752,8 @@ namespace Ambermoon.Render
                     mapObject.Emissive = EmissiveFor(lightSource);
                     // Billboards are positioned at their top center, floor billboards at their center.
                     float lightY = floorObject ? y + 0.05f : y - 0.4f * mapObject.Height;
-                    AddLightSource(blockIndex, x, lightY, z, lightSource);
+                    int sameLights = sameLightCount[objectInfo.TextureIndex];
+                    AddLightSource(blockIndex, x, lightY, z, sameLights > 1 ? lightSource.WithIntensity(lightSource.Intensity / sameLights) : lightSource);
                 }
 
                 // Small objects should not block

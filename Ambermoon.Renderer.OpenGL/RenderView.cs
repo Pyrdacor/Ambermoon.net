@@ -1157,7 +1157,7 @@ public class GameRenderView : RenderView, IGameRenderView, IDisposable
 
         void Apply(Texture3DShader shader) => shader.SetRealisticLighting(lighting.AmbientR, lighting.AmbientG, lighting.AmbientB,
             lighting.TorchR, lighting.TorchG, lighting.TorchB, lighting.TorchRange, lighting.TorchX, lighting.TorchY, lighting.TorchZ,
-            realisticLightPositions, realisticLightColors, count);
+            realisticLightPositions, realisticLightColors, count, lighting.MapLightFactor);
 
         Apply(billboardShader);
         Apply(textureShader);

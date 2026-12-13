@@ -35,8 +35,9 @@ namespace Ambermoon.Render;
 /// <param name="U">Horizontal position of the light inside the wall graphic or overlay (0 = left, 1 = right).</param>
 /// <param name="V">Vertical position of the light inside the wall graphic or overlay (0 = top, 1 = bottom).</param>
 /// <param name="Pulse">Regular pulsing in pulses per second (0 = no pulsing).</param>
+/// <param name="Glow">Self-illumination of the graphic (0 to 1), negative = derived from the intensity and color.</param>
 public readonly record struct LightSourceInfo(float R, float G, float B, float Intensity, float Radius, float Flicker = 1.0f,
-    float U = 0.5f, float V = 0.5f, float Pulse = 0.0f)
+    float U = 0.5f, float V = 0.5f, float Pulse = 0.0f, float Glow = -1.0f)
 {
     public LightSourceInfo WithPulse(float pulse) => this with { Pulse = pulse };
     public LightSourceInfo WithIntensity(float intensity) => this with { Intensity = intensity };
@@ -62,7 +63,8 @@ public static class LightSources
     public static readonly LightSourceInfo Lantern = new(1.0f, 0.82f, 0.55f, 1.0f, 3.0f, 0.35f);
     public static readonly LightSourceInfo Lava = new(1.0f, 0.40f, 0.14f, 0.9f, 2.5f, 0.25f);
     public static readonly LightSourceInfo MagicOrange = new(1.0f, 0.68f, 0.40f, 0.9f, 2.5f, 0.15f);
-    public static readonly LightSourceInfo Lightning = new(0.85f, 0.80f, 1.0f, 1.1f, 3.0f, 1.0f);
+    // Lightning often comes in groups (several tiles next to each other), so a single one only gives little light but glows fully.
+    public static readonly LightSourceInfo Lightning = new(0.85f, 0.80f, 1.0f, 0.45f, 2.5f, 1.0f, Glow: 1.0f);
     // Faint shimmer of glowing plants
     public static readonly LightSourceInfo GlowPlantOrange = new(1.0f, 0.65f, 0.35f, 0.35f, 1.6f, 0.15f);
     public static readonly LightSourceInfo GlowPlantWhite = new(0.80f, 0.90f, 1.0f, 0.35f, 1.6f, 0.15f);

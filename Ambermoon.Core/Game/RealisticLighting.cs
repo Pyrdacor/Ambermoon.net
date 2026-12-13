@@ -432,6 +432,8 @@ partial class GameCore
         lighting.AmbientG = realisticAmbientG;
         lighting.AmbientB = realisticAmbientB;
         lighting.LightCount = 0;
+        // Light sources of the map are weaker in bright environments (full effect in dark dungeons).
+        lighting.MapLightFactor = Math.Max(0.1f, 1.0f - Luminance(realisticAmbientR, realisticAmbientG, realisticAmbientB));
 
         if (torch != null && !blind)
         {

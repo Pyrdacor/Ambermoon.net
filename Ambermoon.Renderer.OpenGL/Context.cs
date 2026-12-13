@@ -73,7 +73,9 @@ public class Context
     {
         aspect ??= this.aspect;
 
-        State.ProjectionMatrix3D = Matrix4.CreatePerspective(FovY3D, aspect.Value, 0.1f, 40.0f * Global.DistancePerBlock); // Max 3D map dimension is 41
+        // The field of view grows with the 3D view height (immersive mode), so the scale stays the same and more of the map is visible.
+        float fovY = 2.0f * (float)Math.Atan(Math.Tan(0.5 * FovY3D) * Global.Map3DViewHeight / Global.DefaultMap3DViewHeight);
+        State.ProjectionMatrix3D = Matrix4.CreatePerspective(fovY, aspect.Value, 0.1f, 40.0f * Global.DistancePerBlock); // Max 3D map dimension is 41
 
         State.ClearMatrices();
         State.PushModelViewMatrix(Matrix4.Identity);

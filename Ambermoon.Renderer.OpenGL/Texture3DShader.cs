@@ -54,6 +54,7 @@ internal class Texture3DShader : ColorShader
     internal static readonly string DefaultRealisticLightmapName = "rlLightmap";
     internal static readonly string DefaultRealisticLightmapRectName = "rlLightmapRect";
     internal static readonly string DefaultRealisticUseLightmapName = "rlUseLightmap";
+    internal static readonly string DefaultRealisticMapLightFactorName = "rlMapLightFactor";
     /// <summary>
     /// Values in the lightmap are stored divided by this factor to allow light above 1.
     /// </summary>
@@ -82,6 +83,7 @@ internal class Texture3DShader : ColorShader
         $"uniform sampler2D {DefaultRealisticLightmapName};",
         $"uniform vec4 {DefaultRealisticLightmapRectName};", // xy: world origin (x, z), zw: texture coordinates per world unit
         $"uniform float {DefaultRealisticUseLightmapName};",
+        $"uniform float {DefaultRealisticMapLightFactorName};",
         $"in vec3 viewPos;",
         $"in vec3 worldPos;",
         $"",
@@ -91,7 +93,7 @@ internal class Texture3DShader : ColorShader
         $"    vec3 lightmapColor = vec3(0.0f);",
         $"    // static light sources (all of them, precalculated with walls blocking the light)",
         $"    if ({DefaultRealisticUseLightmapName} > 0.5f)",
-        $"        lightmapColor = texture({DefaultRealisticLightmapName}, (worldPos.xz - {DefaultRealisticLightmapRectName}.xy) * {DefaultRealisticLightmapRectName}.zw).rgb * {LightmapScale.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture)}f;",
+        $"        lightmapColor = texture({DefaultRealisticLightmapName}, (worldPos.xz - {DefaultRealisticLightmapRectName}.xy) * {DefaultRealisticLightmapRectName}.zw).rgb * {LightmapScale.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture)}f * {DefaultRealisticMapLightFactorName};",
         $"    lightColor += lightmapColor;",
         $"    float lightmapLuminance = dot(lightmapColor, vec3(0.299f, 0.587f, 0.114f));",
         $"    // dynamic lights: moving light sources and the flickering of the nearest static ones (can be negative)",
@@ -116,7 +118,7 @@ internal class Texture3DShader : ColorShader
         $"        float att = clamp(1.0f - d * d / (r * r), 0.0f, 1.0f);",
         $"        att *= att;",
         $"        float lambert = mix(0.6f, 1.0f, abs(dot(normal, toFrag / max(d, 0.0001f))));",
-        $"        vec3 light = {DefaultRealisticLightColorName}[i].rgb * att * lambert;",
+        $"        vec3 light = {DefaultRealisticLightColorName}[i].rgb * att * lambert * {DefaultRealisticMapLightFactorName};",
         $"        float factor = {DefaultRealisticLightColorName}[i].a;",
         $"        // The flickering of lightmap lights is limited by the light which really arrives (walls block it).",
         $"        if ({DefaultRealisticLightPosName}[i].w < 0.0f)",
@@ -344,9 +346,10 @@ internal class Texture3DShader : ColorShader
     /// </summary>
     public void SetRealisticLighting(float ambientR, float ambientG, float ambientB,
         float torchR, float torchG, float torchB, float torchRange, float torchX, float torchY, float torchZ,
-        float[] lightPositions, float[] lightColors, int lightCount)
+        float[] lightPositions, float[] lightColors, int lightCount, float mapLightFactor)
     {
         shaderProgram.SetInput(DefaultRealisticEnabledName, 1.0f);
+        shaderProgram.SetInput(DefaultRealisticMapLightFactorName, mapLightFactor);
         shaderProgram.SetInputVector3(DefaultRealisticAmbientName, ambientR, ambientG, ambientB);
         shaderProgram.SetInputVector4(DefaultRealisticTorchName, torchR, torchG, torchB, torchRange);
         shaderProgram.SetInputVector3(DefaultRealisticTorchPosName, torchX, torchY, torchZ);
