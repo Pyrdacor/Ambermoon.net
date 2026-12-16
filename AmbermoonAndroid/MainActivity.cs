@@ -32,6 +32,8 @@ public class MainActivity : SilkActivity, GestureDetector.IOnGestureListener
     private string lastInputText = "";
     private readonly Handler longPressHandler;
     const int LongPressDelay = 300;
+    private SurfaceView sdlSurfaceView;
+    private readonly int[] surfaceViewLocation = new int[2];
 
     public MainActivity()
     {
@@ -45,7 +47,7 @@ public class MainActivity : SilkActivity, GestureDetector.IOnGestureListener
     {
         public override bool OnScale(ScaleGestureDetector detector)
         {
-            var focus = new Position(Util.Round(detector.FocusX), Util.Round(detector.FocusY));
+            var focus = activity.ToSurfacePosition(detector.FocusX, detector.FocusY);
             activity.gameWindow.OnPinchZoom(detector.ScaleFactor, focus);
             return true;
         }
@@ -483,9 +485,8 @@ public class MainActivity : SilkActivity, GestureDetector.IOnGestureListener
 
             longPressHandler.PostDelayed(() =>
             {
-                var coords = new MotionEvent.PointerCoords();
-                initialEvent.GetPointerCoords(0, coords);
-                var position = new Position(Util.Round(coords.X), Util.Round(coords.Y));
+                var position = ToSurfacePosition(initialEvent);
+                initialEvent.Recycle();
                 gameWindow.OnLongPress(position);
             }, LongPressDelay);
 
@@ -526,17 +527,19 @@ public class MainActivity : SilkActivity, GestureDetector.IOnGestureListener
             return true;
 
         // scroll distance should be 10 virtual pixels minimum
-        float widthThreshold = 10.0f * gameWindow.Width / Global.VirtualScreenWidth;
-        float heightThreshold = 10.0f * gameWindow.Height / Global.VirtualScreenHeight;
+        // (distances are given in view pixels, so use the view size)
+        var surfaceView = GetSdlSurfaceView();
+        int viewWidth = surfaceView?.Width > 0 ? surfaceView.Width : gameWindow.Width;
+        int viewHeight = surfaceView?.Height > 0 ? surfaceView.Height : gameWindow.Height;
+        float widthThreshold = 10.0f * viewWidth / Global.VirtualScreenWidth;
+        float heightThreshold = 10.0f * viewHeight / Global.VirtualScreenHeight;
         distanceX = Math.Abs(accumulatedScrollX) < widthThreshold ? 0 : accumulatedScrollX;
         distanceY = Math.Abs(accumulatedScrollY) < heightThreshold ? 0 : accumulatedScrollY;
         if (distanceX == 0 && distanceY == 0)
             return true;
         accumulatedScrollX = 0;
         accumulatedScrollY = 0;
-        var coords = new MotionEvent.PointerCoords();
-        e2.GetPointerCoords(0, coords);
-        var position = new Position(Util.Round(coords.X), Util.Round(coords.Y));
+        var position = ToSurfacePosition(e2);
         gameWindow.OnMouseScroll(position, Math.Sign(distanceY), Math.Sign(distanceX));
 
         lastScrollTime = now;
@@ -555,9 +558,7 @@ public class MainActivity : SilkActivity, GestureDetector.IOnGestureListener
 
         if (e.PointerCount == 1)
         {
-            var coords = new MotionEvent.PointerCoords();
-            e.GetPointerCoords(0, coords);
-            var position = new Position(Util.Round(coords.X), Util.Round(coords.Y));
+            var position = ToSurfacePosition(e);
 
             if (!gameWindow.OnTap(position))
             {
@@ -571,21 +572,84 @@ public class MainActivity : SilkActivity, GestureDetector.IOnGestureListener
         return false;
     }
 
+    private static SurfaceView FindSurfaceView(View view)
+    {
+        if (view is SurfaceView surfaceView)
+            return surfaceView;
+
+        if (view is ViewGroup group)
+        {
+            for (int i = 0; i < group.ChildCount; i++)
+            {
+                var result = FindSurfaceView(group.GetChildAt(i));
+
+                if (result != null)
+                    return result;
+            }
+        }
+
+        return null;
+    }
+
+    private SurfaceView GetSdlSurfaceView()
+    {
+        if (sdlSurfaceView == null || !sdlSurfaceView.IsAttachedToWindow)
+            sdlSurfaceView = FindSurfaceView(Window?.DecorView);
+
+        return sdlSurfaceView;
+    }
+
+    /// <summary>
+    /// Touch events are given in view pixels relative to the activity window.
+    /// The game expects positions inside the SDL window, which uses the size of
+    /// the rendering surface. On some devices (e.g. Samsung devices with the
+    /// Game Optimizing Service or Android game mode downscaling) the surface has
+    /// a lower resolution than the view and is upscaled by the system. Moreover
+    /// the surface view might not start at the window origin. So we convert the
+    /// positions here.
+    /// </summary>
+    internal Position ToSurfacePosition(float x, float y)
+    {
+        var surfaceView = GetSdlSurfaceView();
+
+        if (surfaceView != null && surfaceView.Width > 0 && surfaceView.Height > 0)
+        {
+            surfaceView.GetLocationInWindow(surfaceViewLocation);
+            x -= surfaceViewLocation[0];
+            y -= surfaceViewLocation[1];
+
+            if (gameWindow != null && gameWindow.TryGetSurfaceSize(out int surfaceWidth, out int surfaceHeight))
+            {
+                x *= (float)surfaceWidth / surfaceView.Width;
+                y *= (float)surfaceHeight / surfaceView.Height;
+            }
+        }
+
+        return new Position(Util.Round(x), Util.Round(y));
+    }
+
+    private Position ToSurfacePosition(MotionEvent e)
+    {
+        var coords = new MotionEvent.PointerCoords();
+        e.GetPointerCoords(0, coords);
+        return ToSurfacePosition(coords.X, coords.Y);
+    }
+
     private void HandleTouchMove(float x, float y)
     {
-        var position = new Position(Util.Round(x), Util.Round(y));
+        var position = ToSurfacePosition(x, y);
         gameWindow.OnFingerMoveTo(position);
     }
 
     private void HandleTouchDown(float x, float y)
     {
-        var position = new Position(Util.Round(x), Util.Round(y));
+        var position = ToSurfacePosition(x, y);
         gameWindow.OnFingerDown(position);
     }
 
     private void HandleTouchUp(float x, float y)
     {
-        var position = new Position(Util.Round(x), Util.Round(y));
+        var position = ToSurfacePosition(x, y);
         gameWindow.OnFingerUp(position);
     }
 

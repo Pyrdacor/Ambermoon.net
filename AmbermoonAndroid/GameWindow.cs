@@ -92,6 +92,24 @@ class GameWindow
     public IGLContext GLContext => window?.GLContext;
     public int Width { get; private set; }
     public int Height { get; private set; }
+    // Size of the SDL window in the coordinate space the renderer expects input positions in.
+    // On some devices (e.g. Samsung devices with the Game Optimizing Service) the surface is
+    // rendered with a lower resolution than the view which receives the touch events.
+    volatile int surfaceWidth;
+    volatile int surfaceHeight;
+
+    internal bool TryGetSurfaceSize(out int width, out int height)
+    {
+        width = surfaceWidth;
+        height = surfaceHeight;
+        return width > 0 && height > 0;
+    }
+
+    void UpdateSurfaceSize(int width, int height)
+    {
+        surfaceWidth = width;
+        surfaceHeight = height;
+    }
     VersionSelector versionSelector = null;
     Intro intro = null;
     public GameCore Game { get; private set; }
@@ -1389,6 +1407,7 @@ class GameWindow
     void Window_Load()
     {
         window.MakeCurrent();
+        UpdateSurfaceSize(window.Size.X, window.Size.Y);
 
         // Setup input
         SetupInput(window.CreateInput());
@@ -1587,6 +1606,8 @@ class GameWindow
 
     void Window_Resize(WindowDimension size)
     {
+        UpdateSurfaceSize(size.X, size.Y);
+
         try
         {
             renderView?.Resize(window.FramebufferSize.X, window.FramebufferSize.Y, size.X, size.Y);
