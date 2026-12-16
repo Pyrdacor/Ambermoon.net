@@ -1,15 +1,20 @@
 # Builds the release packages of Ambermoon.net for Windows, Linux, Mac and Android in parallel.
 #
-# This is a test replacement for the AppVeyor pipeline (appveyor.yml). It only runs manually
-# (Actions > Release > Run workflow) and doesn't react to tags yet, so AppVeyor still makes the real releases.
-# Without "publish" the packages are only uploaded as workflow artifacts.
+# Pushing a tag v<version> (e.g. v1.15.2) builds all platforms and uploads the packages (including the
+# Android APK) to the draft release v<version>. The draft is published manually. The Android app bundle
+# for the Play Store is only a workflow artifact.
+# A manual run (Actions > Release > Run workflow) builds the chosen platforms. Without "publish" the
+# packages are only uploaded as workflow artifacts.
 #
 # Android release signing uses the same encrypted keystore as AppVeyor (see docs/AndroidSigning.md).
 # It needs the repository secrets KEYSTORE_SECRET, KEYSTORE_SALT and ANDROID_KEYSTORE_PASS. Without them
-# the packages are signed with the debug key.
+# a release (tag push or "publish") fails, a test run signs the packages with the debug key.
 name: Release
 
 on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
     inputs:
       version:
@@ -21,7 +26,7 @@ on:
         default: all
         options: [all, windows, linux, mac, android]
       publish:
-        description: 'Upload the packages to the draft releases v<version> and android-v<version>'
+        description: 'Upload the packages to the draft release v<version>'
         type: boolean
         default: false
 
@@ -31,7 +36,11 @@ permissions:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  RELEASE_TAG: v${{ inputs.version }}
+  # the pushed tag or the version of a manual run
+  RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || format('v{0}', inputs.version) }}
+  # a tag push builds all platforms and always publishes
+  PLATFORMS: ${{ inputs.platforms || 'all' }}
+  PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
 
 jobs:
   # the desktop platforms to build (a job condition can't use the matrix)
@@ -40,6 +49,16 @@ jobs:
     outputs:
       desktop: ${{ steps.platforms.outputs.desktop }}
     steps:
+      # The draft release is created once before the builds. The jobs run in parallel and GitHub
+      # allows several drafts with the same tag, so creating it in each job could create duplicates.
+      - name: Create the draft release
+        if: env.PUBLISH == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft --title "$RELEASE_TAG" --notes "" --target "$GITHUB_SHA"
+
       - id: platforms
         shell: python
         run: |
@@ -50,7 +69,7 @@ jobs:
               {"platform": "linux", "os": "ubuntu-22.04"},
               {"platform": "mac", "os": "macos-latest"},
           ]
-          wanted = "${{ inputs.platforms }}"
+          wanted = os.environ["PLATFORMS"]
           selected = [p for p in all_platforms if wanted in ("all", p["platform"])]
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write("desktop=" + json.dumps(selected) + "\n")
@@ -107,17 +126,17 @@ jobs:
             Ambermoon.net-Mac-ARM.zip
 
       - name: Upload to the draft release
-        if: inputs.publish
+        if: env.PUBLISH == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           files=$(ls Ambermoon.net-*.zip Ambermoon.net-*.tar.gz AmbermoonInstall.exe 2>/dev/null)
-          gh release view "$RELEASE_TAG" > /dev/null 2>&1 || gh release create "$RELEASE_TAG" --draft --title "$RELEASE_TAG" --notes "" --target "$GITHUB_SHA"
           gh release upload "$RELEASE_TAG" $files --clobber
 
   android:
-    if: inputs.platforms == 'all' || inputs.platforms == 'android'
+    needs: setup
+    if: (inputs.platforms || 'all') == 'all' || inputs.platforms == 'android'
     runs-on: windows-latest
     env:
       KEYSTORE_SECRET: ${{ secrets.KEYSTORE_SECRET }}
@@ -148,6 +167,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "The keystore could not be decrypted (secure-file exit code $LASTEXITCODE)" }
             $signing = @('-p:AndroidKeyStore=true', '-p:AndroidSigningKeyStore=ambermoon.keystore', '-p:AndroidSigningKeyAlias=ambermoon',
               '-p:AndroidSigningKeyPass=env:ANDROID_KEYSTORE_PASS', '-p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASS')
+          } elseif ($env:PUBLISH -eq 'true') {
+            # a debug signed APK can't update installed apps and the Play Store rejects the app bundle
+            throw "The release signing secrets KEYSTORE_SECRET, KEYSTORE_SALT and ANDROID_KEYSTORE_PASS are missing"
           } else {
             Write-Warning "No release signing secrets available, the packages are signed with the debug key."
           }
@@ -172,12 +194,11 @@ jobs:
             com.pyrdacor.AmbermoonAndroid-Signed.apk
 
       # the app bundle is uploaded to the Play Store manually, only the APK goes to the release
+      # (the same release as the desktop packages like before with AppVeyor)
       - name: Upload to the draft release
-        if: inputs.publish
+        if: env.PUBLISH == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="android-$RELEASE_TAG"
-          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" --draft --title "$tag" --notes "" --target "$GITHUB_SHA"
-          gh release upload "$tag" com.pyrdacor.AmbermoonAndroid-Signed.apk --clobber
+          gh release upload "$RELEASE_TAG" com.pyrdacor.AmbermoonAndroid-Signed.apk --clobber

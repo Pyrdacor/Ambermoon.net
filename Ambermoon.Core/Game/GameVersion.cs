@@ -44,6 +44,6 @@ public class GameVersion
     /// </summary>
     public string? SavegameFolder;
 
-    internal const string RemakeReleaseDate = "04-12-2026";
+    internal const string RemakeReleaseDate = "16-12-2026";
 }
 

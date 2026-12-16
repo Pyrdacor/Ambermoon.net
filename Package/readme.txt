@@ -7,7 +7,7 @@
 
 
             ------------------------------------------------------------------
-            | Ambermoon rewrite by Pyrdacor - Version 1.17.0 - December 2026 |
+            | Ambermoon rewrite by Pyrdacor - Version 1.17.1 - December 2026 |
             ------------------------------------------------------------------
 
 

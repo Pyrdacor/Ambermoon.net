@@ -1,6 +1,8 @@
 Version 1.17
 ============
 
+- 3D: The eye height in the immersive mode is a bit higher and the field of view was adjusted
+- Android: Fixed the touch positions on some devices (e.g. Samsung tablets with the Game Optimizing Service)
 - New option 'Realistic lighting' (active by default, on the graphics page of the options)
 - Realistic lighting: The light spell lights a flickering torch cone in front of the party in 3D and a soft light circle around it in 2D, the range depends on the spell level
 - Realistic lighting: Torches, candles, fireplaces, braziers, lava, glowing orbs, wall lamps, glowing plants and many other objects emit colored light, some of them flicker or pulse

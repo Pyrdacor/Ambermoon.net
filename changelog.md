@@ -2,6 +2,7 @@
 
 ## 1.17.0 - Seventeenth patch (December 2026)
 
+- Version [1.17.1](https://github.com/Pyrdacor/Ambermoon.net/releases/tag/v1.17.1): Dimmer lightning light in dark dungeons, higher eye height and adjusted field of view in the 3D immersive mode, fixed Android touch positions on some devices.
 - Version [1.17.0](https://github.com/Pyrdacor/Ambermoon.net/releases/tag/v1.17.0): Realistic lighting (active by default, key L or the torch icon): flickering torch light of the light spell, colored light sources like torches, fireplaces, lava and glowing plants, dark dungeons and a smooth day and night cycle with colored light. The options are grouped on five pages.
 
 ## 1.16.0 - Sixteenth patch (November 2026)
