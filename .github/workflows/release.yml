@@ -131,8 +131,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files=$(ls Ambermoon.net-*.zip Ambermoon.net-*.tar.gz AmbermoonInstall.exe 2>/dev/null)
-          gh release upload "$RELEASE_TAG" $files --clobber
+          # not every platform produces every file, so unmatched patterns must vanish
+          shopt -s nullglob
+          files=(Ambermoon.net-*.zip Ambermoon.net-*.tar.gz AmbermoonInstall.exe)
+          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
 
   android:
     needs: setup
@@ -146,8 +148,14 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
+        id: dotnet
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
+
+      # the runner's newest SDK (11+) no longer supports the net9.0-android workload
+      - name: Pin the .NET SDK
+        shell: pwsh
+        run: dotnet new globaljson --sdk-version ${{ steps.dotnet.outputs.dotnet-version }} --force
 
       - name: Install the Android workload and dependencies
         shell: pwsh
