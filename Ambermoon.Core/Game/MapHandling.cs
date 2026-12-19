@@ -1915,6 +1915,13 @@ partial class GameCore
 
                 bool closed = false;
 
+                // the window can also be closed without Exit, the scroll loop would then draw the map area onto the next screen
+                closeWindowHandler = _ =>
+                {
+                    closed = true;
+                    UntrapMouse();
+                };
+
                 void Exit(Action? followAction = null)
                 {
                     var exitAction = finishAction == null ? followAction : () =>

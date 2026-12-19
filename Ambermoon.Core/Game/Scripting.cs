@@ -517,6 +517,15 @@ partial class GameCore
         if (!WindowActive || PopupActive || !InputEnable)
             return false;
 
+        if (currentWindow.Window == Window.Automap && nextClickHandler != null)
+        {
+            // close it like the player does, so the events after a show map event are executed
+            var clickHandler = nextClickHandler;
+            nextClickHandler = null;
+            clickHandler(MouseButtons.Right);
+            return true;
+        }
+
         CloseWindow();
         return true;
     }
