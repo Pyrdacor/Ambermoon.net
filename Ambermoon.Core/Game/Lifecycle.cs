@@ -639,7 +639,7 @@ partial class GameCore
         layout.SetLayout(LayoutType.Map2D, movement.MovementTicks(false, Map?.UseTravelTypes == true, TravelType.Walk));
         is3D = false;
         // the view size depends on the immersive mode and the map size
-        Global.SetMap2DView(layout.ImmersiveActive, map);
+        Global.SetMap2DView(layout.ImmersiveActive, layout.ImmersivePortraitsShown, map);
         int xOffset = (int)playerX - RenderMap2D.NUM_VISIBLE_TILES_X / 2;
         int yOffset = (int)playerY - RenderMap2D.NUM_VISIBLE_TILES_Y / 2;
 

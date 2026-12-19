@@ -188,6 +188,7 @@ partial class GameCore
                 EndSequence();
                 message?.Destroy();
                 message = null;
+                uint givenItemIndex = itemSlot.ItemIndex;
                 layout.GetItem(itemSlot)!.Dragged = true; // Keep it above UI
                 UntrapMouse();
                 layout.ButtonsDisabled = false;
@@ -241,9 +242,21 @@ partial class GameCore
                                         itemGrid.HideTooltip();
                                         layout.DestroyItem(itemSlot, TimeSpan.FromMilliseconds(50), true, () =>
                                         {
-                                            uint itemIndex = itemSlot.ItemIndex;
-                                            itemSlot.Remove(1);
-                                            InventoryItemRemoved(itemIndex, 1, CurrentPartyMember);
+                                            // previous events of the chain might have emptied the slot already,
+                                            // then the item is taken from another slot
+                                            var slotToConsume = itemSlot.ItemIndex == givenItemIndex ? itemSlot : null;
+                                            var owner = CurrentPartyMember;
+                                            if (slotToConsume == null)
+                                            {
+                                                owner = PartyMembers.OrderBy(p => p == CurrentPartyMember ? 0 : 1)
+                                                    .FirstOrDefault(p => p.Inventory.Slots.Any(s => s.ItemIndex == givenItemIndex));
+                                                slotToConsume = owner?.Inventory.Slots.First(s => s.ItemIndex == givenItemIndex);
+                                            }
+                                            if (slotToConsume != null)
+                                            {
+                                                slotToConsume.Remove(1);
+                                                InventoryItemRemoved(givenItemIndex, 1, owner);
+                                            }
                                             //ShowCreatedItems();
                                             EndSequence();
                                             Abort();

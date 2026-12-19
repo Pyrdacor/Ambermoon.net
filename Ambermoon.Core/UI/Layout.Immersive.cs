@@ -149,6 +149,12 @@ namespace Ambermoon.UI
         /// </summary>
         public bool ImmersiveActive => immersive && (Type == LayoutType.Map2D || Type == LayoutType.Map3D);
 
+        /// <summary>
+        /// True if the portraits cover the upper part of the map in the immersive mode
+        /// (while they are moving the view still covers the whole screen).
+        /// </summary>
+        public bool ImmersivePortraitsShown => ImmersiveActive && immersivePortraitsExpanded && (!immersiveAnimating || immersiveAnimationProgress == 0.0f);
+
         public bool ImmersiveButtonsExpanded => immersiveButtonsExpanded;
 
         Rect GetPortraitClipArea(int slot) => Global.PartyMemberPortraitAreas[slot].CreateModified(1, 1 + portraitOffsetY, -2, -2);
@@ -189,6 +195,9 @@ namespace Ambermoon.UI
             lastImmersiveAnimationTime = DateTime.Now;
             immersiveAnimating = ImmersiveActive;
             UpdateImmersiveUI();
+
+            if (!immersivePortraitsExpanded)
+                game.ImmersivePortraitsChanged();
         }
 
         /// <summary>
@@ -919,6 +928,9 @@ namespace Ambermoon.UI
                 immersiveAnimationProgress = Math.Max(target, immersiveAnimationProgress - step);
 
             ApplyPortraitOffset();
+
+            if (immersiveAnimationProgress == 0.0f)
+                game.ImmersivePortraitsChanged();
         }
 
         void ApplyPortraitOffset()

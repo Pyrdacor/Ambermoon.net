@@ -1,4 +1,5 @@
 using Ambermoon.Data.Enumerations;
+using Ambermoon.Render;
 using Ambermoon.UI;
 
 namespace Ambermoon;
@@ -106,25 +107,81 @@ partial class GameCore
         }
         else
         {
-            Global.SetMap2DView(active, Map);
-            mapViewArea = Map2DViewArea;
-
-            if (renderMap2D != null && player != null)
-                renderMap2D.RefreshView(player.Position);
-
-            player2D?.RefreshView();
-            var renderArea = Global.Map2DRenderArea;
-            ouchSprite.ClipArea = renderArea;
-
-            if (fow2D != null)
-            {
-                fow2D.Resize(renderArea.Width, renderArea.Height);
-                fow2D.X = renderArea.X;
-                fow2D.Y = renderArea.Y;
-
-                if (player2D != null)
-                    fow2D.Center = player2D.DisplayArea.Center;
-            }
+            ApplyMap2DView();
         }
+    }
+
+    /// <summary>
+    /// The 2D map view starts below the portraits if they are expanded in the immersive
+    /// mode. This is called when they are fully expanded or start to collapse.
+    /// </summary>
+    internal void ImmersivePortraitsChanged()
+    {
+        // if a window is open, the view is updated when the map is shown again
+        if (Ingame && Map != null && !is3D && layout.ImmersiveActive)
+            ApplyMap2DView();
+    }
+
+    void ApplyMap2DView()
+    {
+        Global.SetMap2DView(layout.ImmersiveActive, layout.ImmersivePortraitsShown, Map);
+        mapViewArea = Map2DViewArea;
+
+        if (renderMap2D != null && player != null)
+        {
+            CenterPlayerOnWorldMap();
+            renderMap2D.RefreshView(player.Position);
+        }
+
+        player2D?.RefreshView();
+        var renderArea = Global.Map2DRenderArea;
+        ouchSprite.ClipArea = renderArea;
+
+        if (fow2D != null)
+        {
+            fow2D.Resize(renderArea.Width, renderArea.Height);
+            fow2D.X = renderArea.X;
+            fow2D.Y = renderArea.Y;
+
+            if (player2D != null)
+                fow2D.Center = player2D.DisplayArea.Center;
+        }
+    }
+
+    /// <summary>
+    /// The player must always be in the center of the view on world maps. If the view size changes,
+    /// another world map might become the upper left one. The player stays on the same tile.
+    /// </summary>
+    void CenterPlayerOnWorldMap()
+    {
+        var map = renderMap2D!.Map;
+
+        if (map?.IsWorldMap != true || player2D == null)
+            return;
+
+        int scrollX = player!.Position.X - RenderMap2D.NUM_VISIBLE_TILES_X / 2;
+        int scrollY = player.Position.Y - RenderMap2D.NUM_VISIBLE_TILES_Y / 2;
+        var newMap = map;
+
+        if (scrollX < 0)
+            newMap = MapManager.GetMap(newMap.LeftMapIndex!.Value);
+        else if (scrollX >= map.Width)
+            newMap = MapManager.GetMap(newMap.RightMapIndex!.Value);
+
+        if (scrollY < 0)
+            newMap = MapManager.GetMap(newMap.UpMapIndex!.Value);
+        else if (scrollY >= map.Height)
+            newMap = MapManager.GetMap(newMap.DownMapIndex!.Value);
+
+        if (newMap == map)
+            return;
+
+        int offsetX = scrollX < 0 ? map.Width : scrollX >= map.Width ? -map.Width : 0;
+        int offsetY = scrollY < 0 ? map.Height : scrollY >= map.Height ? -map.Height : 0;
+
+        renderMap2D.SetMap(newMap, (uint)(scrollX + offsetX), (uint)(scrollY + offsetY));
+        player.Position.X += offsetX;
+        player.Position.Y += offsetY;
+        player2D.MoveTo(newMap, (uint)player.Position.X, (uint)player.Position.Y, CurrentTicks, true, player.Direction);
     }
 }

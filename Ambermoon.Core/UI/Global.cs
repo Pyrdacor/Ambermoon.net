@@ -47,6 +47,10 @@ namespace Ambermoon
         // The world map has no borders, so it just shows more tiles which are cut at the screen edges.
         public const int ImmersiveWorldMap2DTilesX = 21;
         public const int ImmersiveWorldMap2DTilesY = 13;
+        // If the portraits are expanded in the immersive mode, the portraits and the bar cover the upper
+        // part of the screen. The view starts below them then, otherwise the upper map border could never be seen.
+        public const int ImmersivePortraitsMap2DViewY = 52;
+        public const int ImmersivePortraitsMap2DTilesY = 9;
         /// <summary>
         /// Number of additionally drawn tiles at each side of the 2D map view.
         /// They are only drawn if they are inside the map.
@@ -66,9 +70,10 @@ namespace Ambermoon
         /// <summary>
         /// Sets the size and position of the 2D map view. In the immersive mode
         /// it covers the whole screen. Maps which are smaller than the view are
-        /// centered with a black border around them.
+        /// centered with a black border around them. If the portraits are shown
+        /// in the immersive mode, the player is centered in the area below them.
         /// </summary>
-        internal static void SetMap2DView(bool immersive, Map? map)
+        internal static void SetMap2DView(bool immersive, bool portraitsShown, Map? map)
         {
             if (!immersive)
             {
@@ -86,13 +91,16 @@ namespace Ambermoon
             if (map != null && !map.IsWorldMap)
             {
                 tilesX = Math.Min(ImmersiveMap2DTilesX, map.Width);
-                tilesY = Math.Min(ImmersiveMap2DTilesY, map.Height);
+                tilesY = Math.Min(portraitsShown ? ImmersivePortraitsMap2DTilesY : ImmersiveMap2DTilesY, map.Height);
                 Map2DViewMargin = 1;
             }
 
             RenderMap2D.SetVisibleTiles(tilesX, tilesY);
             Map2DViewX = (VirtualScreenWidth - tilesX * RenderMap2D.TILE_WIDTH) / 2;
-            Map2DViewY = (VirtualScreenHeight - tilesY * RenderMap2D.TILE_HEIGHT) / 2;
+            // The world map keeps its size (the scroll offset must not change), it is just moved down.
+            Map2DViewY = portraitsShown
+                ? ImmersivePortraitsMap2DViewY + (ImmersivePortraitsMap2DTilesY / 2 - tilesY / 2) * RenderMap2D.TILE_HEIGHT
+                : (VirtualScreenHeight - tilesY * RenderMap2D.TILE_HEIGHT) / 2;
         }
         public const int DefaultMap3DViewX = 32;
         public const int DefaultMap3DViewY = 49;
