@@ -565,6 +565,9 @@ public class RenderView : RenderLayerFactory, IRenderView, IDisposable
                 Util.Round((viewportOffset?.X ?? 0.0f) * renderDisplayArea.Width),
                 Util.Round((viewportOffset?.Y ?? 0.0f) * renderDisplayArea.Height)
             );
+            // The 3D view has to move along with the 2D content when the screen shakes.
+            // The frame buffer with the 2D content is moved in the opposite y direction (see RenderToScreen).
+            var shakeOffset3D = new Position(viewOffset.X, useFrameBuffer ? -viewOffset.Y : viewOffset.Y);
 
             if (!ShowImageLayerOnly)
             {
@@ -581,8 +584,13 @@ public class RenderView : RenderLayerFactory, IRenderView, IDisposable
             State.Gl.Clear((uint)ClearBufferMask.ColorBufferBit | (uint)ClearBufferMask.DepthBufferBit);
 
             bool set2DViewport = ShowImageLayerOnly;
-            viewOffset.X -= Util.Floor(0.49f * frameBufferSize.Width / Global.VirtualScreenWidth);
-            viewOffset.Y -= Util.Floor(0.49f * frameBufferSize.Height / Global.VirtualScreenHeight);
+            var pixelOffset = new Position
+            (
+                -Util.Floor(0.49f * frameBufferSize.Width / Global.VirtualScreenWidth),
+                -Util.Floor(0.49f * frameBufferSize.Height / Global.VirtualScreenHeight)
+            );
+            viewOffset.X += pixelOffset.X;
+            viewOffset.Y += pixelOffset.Y;
 
             foreach (var layer in layers)
             {
@@ -599,7 +607,7 @@ public class RenderView : RenderLayerFactory, IRenderView, IDisposable
                             State.Gl.Viewport(0, 0, (uint)viewport.Width, (uint)viewport.Height);
                         else
                         {
-                            State.Gl.Viewport(viewport.X + viewOffset.X, viewport.Y + viewOffset.Y,
+                            State.Gl.Viewport(viewport.X + pixelOffset.X + shakeOffset3D.X, viewport.Y + pixelOffset.Y + shakeOffset3D.Y,
                                 (uint)viewport.Width, (uint)viewport.Height);
                         }
                     }
@@ -623,8 +631,8 @@ public class RenderView : RenderLayerFactory, IRenderView, IDisposable
                             // of the render area (letterbox bars at the bottom) is added.
                             State.Gl.Viewport
                             (
-                                viewport.X + mapViewArea.X,
-                                viewport.Y + viewport.Height - (mapViewArea.Y + mapViewArea.Height),
+                                viewport.X + mapViewArea.X + shakeOffset3D.X,
+                                viewport.Y + viewport.Height - (mapViewArea.Y + mapViewArea.Height) + shakeOffset3D.Y,
                                 (uint)mapViewArea.Width, (uint)mapViewArea.Height
                             );
                         }

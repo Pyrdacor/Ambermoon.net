@@ -104,8 +104,8 @@ public static class LightSources
         { 356, Lightning }, // lightning
         { 358, MagicOrange.WithIntensity(0.5f).WithRadius(1.5f) }, // machines with glowing tubes
         { 359, MagicOrange.WithIntensity(0.5f).WithRadius(1.5f) },
-        { 360, MagicOrange.WithIntensity(0.4f).WithRadius(1.5f) },
-        { 361, MagicOrange.WithRadius(1.5f) }, // orb with a glowing core
+        { 360, MagicOrange.WithIntensity(0.12f).WithRadius(1.0f) }, // podest pillar (very faint)
+        { 361, MagicOrange.WithIntensity(0.2f).WithRadius(1.2f) }, // podest base with a glowing pattern (very faint)
         // Lamps, portals and energy
         { 201, new(1.0f, 0.80f, 0.60f, 0.8f, 2.5f, 0.1f) }, // light on the floor
         { 259, new(0.85f, 0.95f, 1.0f, 0.8f, 2.5f, 0.0f) }, // daylight falling through an opening in the ceiling (entrance of the old ruins)

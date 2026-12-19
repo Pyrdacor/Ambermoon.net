@@ -99,6 +99,11 @@ public class State : IEquatable<State>
     readonly Stack<Matrix4> modelViewMatrixStack = new Stack<Matrix4>();
     public Matrix4 ProjectionMatrix2D { get; set; } = Matrix4.Identity;
     public Matrix4 ProjectionMatrix3D { get; set; } = Matrix4.Identity;
+    /// <summary>
+    /// Scales the 3D depth towards the far plane. Values below 1 bring the near plane closer to the camera
+    /// without changing anything else (see Context.CalculateDepthScale3D).
+    /// </summary>
+    public float DepthScale3D { get; set; } = 1.0f;
     public Matrix4 FullScreenProjectionMatrix2D { get; set; } = Matrix4.Identity;
 
     public void PushProjectionMatrix(Matrix4 matrix)

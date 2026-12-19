@@ -28,6 +28,7 @@ internal class Billboard3DShader : Texture3DShader
     internal static readonly string DefaultBillboardCenterName = "center";
     internal static readonly string DefaultBillboardOrientationName = "orientation";
     internal static readonly string DefaultExtrudeName = "extrude";
+    static readonly string MinDepthOffsetDistance = (0.5f * Global.DistancePerBlock).ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture) + "f";
 
     static string[] Billboard3DFragmentShader(State state) =>
     [
@@ -111,6 +112,7 @@ internal class Billboard3DShader : Texture3DShader
         $"uniform uvec2 {DefaultAtlasSizeName};",
         $"uniform mat4 {DefaultProjectionMatrixName};",
         $"uniform mat4 {DefaultModelViewMatrixName};",
+        $"uniform float {DefaultDepthScaleName};",
         $"out vec2 varTexCoord;",
         $"out float dist;",
         $"out float drawY;",
@@ -125,13 +127,14 @@ internal class Billboard3DShader : Texture3DShader
         $"{{",
         $"    vec3 offset = ({DefaultPositionName} - {DefaultBillboardCenterName});",
         $"    vec4 localPos = {DefaultModelViewMatrixName} * vec4({DefaultBillboardCenterName}, 1);",
-        $"    float depthOffset = 0.0f;",
+        $"    // A positive extrude only brings the depth closer. Moving the position as well would shift normal",
+        $"    // billboards sideways against floor billboards of the same object if it isn't centered on the screen.",
+        $"    // The extrude decreases per sub-object, so the first ones are drawn over the later ones (e.g. a table top over its leg).",
+        $"    // The relative offset is the same for the whole billboard, so the depth is interpolated correctly on floor billboards too.",
+        $"    float depthOffset = max({DefaultExtrudeName}, 0.0f) / max(-localPos.z, {MinDepthOffsetDistance});",
         $"    if (({DefaultBillboardOrientationName} & 1u) == 0u) // normal billboard",
         $"    {{",
-        $"        // A positive extrude only brings the depth closer. Moving the position as well would shift",
-        $"        // the billboard sideways against floor billboards of the same object if it isn't centered on the screen.",
         $"        localPos += vec4(offset.xy, min({DefaultExtrudeName}, 0.0f), 0);",
-        $"        depthOffset = max({DefaultExtrudeName}, 0.0f);",
         $"    }}",
         $"    else // floor or ceiling billboard",
         $"    {{",
@@ -145,12 +148,8 @@ internal class Billboard3DShader : Texture3DShader
         $"    varTextureSize = atlasFactor * vec2({DefaultTexSizeName}.x, {DefaultTexSizeName}.y);",
         $"    gl_Position = {DefaultProjectionMatrixName} * localPos;",
         $"    dist = gl_Position.z;",
-        $"    if (depthOffset > 0.0f)",
-        $"    {{",
-        $"        vec4 closerPos = {DefaultProjectionMatrixName} * (localPos + vec4(0, 0, depthOffset, 0));",
-        $"        float depth = closerPos.w > 0.0001f ? max(closerPos.z / closerPos.w, -1.0f) : -1.0f;",
-        $"        gl_Position.z = depth * gl_Position.w;",
-        $"    }}",
+        $"    gl_Position.z += depthOffset * ({DefaultProjectionMatrixName} * vec4(0, 0, 0, 1)).z;",
+        $"    gl_Position.z = mix(gl_Position.w, gl_Position.z, {DefaultDepthScaleName});",
         $"    drawY = localPos.y;",
         $"    viewPos = localPos.xyz;",
         $"    worldPos = {DefaultBillboardCenterName};",

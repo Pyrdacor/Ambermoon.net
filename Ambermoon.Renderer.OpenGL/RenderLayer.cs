@@ -489,6 +489,7 @@ public class RenderLayer : IRenderLayer, IDisposable
                     shader.UsePalette(Config.UsePalette);
                     shader.SetPaletteCount(palette.Height);
                     shader.UpdateMatrices(state);
+                    shader.SetDepthScale(state.DepthScale3D);
 
                     shader.SetSampler(0); // we use texture unit 0 -> see Gl.ActiveTexture below
                     state.Gl.ActiveTexture(GLEnum.Texture0);
@@ -511,6 +512,7 @@ public class RenderLayer : IRenderLayer, IDisposable
                     shader.UsePalette(Config.UsePalette);
                     shader.SetPaletteCount(palette.Height);
                     shader.UpdateMatrices(state);
+                    shader.SetDepthScale(state.DepthScale3D);
 
                     shader.SetSampler(0); // we use texture unit 0 -> see Gl.ActiveTexture below
                     state.Gl.ActiveTexture(GLEnum.Texture0);

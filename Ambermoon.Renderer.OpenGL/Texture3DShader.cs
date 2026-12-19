@@ -44,6 +44,7 @@ internal class Texture3DShader : ColorShader
     internal static readonly string DefaultFogColorName = "fogColor";
     internal static readonly string DefaultFogDistanceName = "fogDist";
     internal static readonly string DefaultFadeName = "fade";
+    internal static readonly string DefaultDepthScaleName = "depthScale";
     internal static readonly string DefaultRealisticEnabledName = "rlEnabled";
     internal static readonly string DefaultRealisticAmbientName = "rlAmbient";
     internal static readonly string DefaultRealisticTorchName = "rlTorch";
@@ -222,6 +223,7 @@ internal class Texture3DShader : ColorShader
         $"uniform uvec2 {DefaultAtlasSizeName};",
         $"uniform mat4 {DefaultProjectionMatrixName};",
         $"uniform mat4 {DefaultModelViewMatrixName};",
+        $"uniform float {DefaultDepthScaleName};",
         $"out vec2 varTexCoord;",
         $"out float dist;",
         $"flat out float palIndex;",
@@ -244,6 +246,7 @@ internal class Texture3DShader : ColorShader
         $"    worldPos = {DefaultPositionName};",
         $"    gl_Position = {DefaultProjectionMatrixName} * localPos;",
         $"    dist = gl_Position.z;",
+        $"    gl_Position.z = mix(gl_Position.w, gl_Position.z, {DefaultDepthScaleName});",
         $"}}"
     ];
 
@@ -317,6 +320,11 @@ internal class Texture3DShader : ColorShader
         shaderProgram.SetInputVector4(DefaultFogColorName, fogColor.R / 255.0f,
             fogColor.G / 255.0f, fogColor.B / 255.0f, fogColor.A / 255.0f);
         shaderProgram.SetInput(DefaultFogDistanceName, distance);
+    }
+
+    public void SetDepthScale(float depthScale)
+    {
+        shaderProgram.SetInput(DefaultDepthScaleName, depthScale);
     }
 
     public void SetFade(float fade)

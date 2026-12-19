@@ -1666,7 +1666,7 @@ namespace Ambermoon.Render
                     Global.DistancePerBlock * objectInfo.MappedTextureHeight / BlockSize,
                     objectInfo.TextureWidth, objectInfo.TextureHeight, objectInfo.TextureWidth,
                     objectInfo.TextureHeight, true, Math.Max(1, (int)objectInfo.NumAnimationFrames),
-                    0.7075f * Global.DistancePerBlock) // This ensures drawing over the surrounding floor. It is a bit higher than half the diagonal -> sqrt(2) / 2.
+                    extrude) // This ensures drawing over the surrounding floor.
                 : surfaceFactory.Create(SurfaceType.Billboard,
                     Global.DistancePerBlock * objectInfo.MappedTextureWidth / BlockSize,
                     wallHeight * objectInfo.MappedTextureHeight / ReferenceWallHeight,

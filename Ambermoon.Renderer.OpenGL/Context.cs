@@ -36,6 +36,8 @@ public class Context
     Rotation rotation = Rotation.None;
     Matrix4 modelViewMatrix = Matrix4.Identity;
     static readonly float FovY3D = (float)Math.PI * 0.26f;
+    const float Near3D = 0.1f;
+    const float Far3D = 40.0f * Global.DistancePerBlock; // Max 3D map dimension is 41
     State State { get; }
 
     public Context(State state, int width, int height, float aspect)
@@ -75,7 +77,8 @@ public class Context
 
         // The field of view grows with the 3D view height (immersive mode), so the scale stays the same and more of the map is visible.
         float fovY = 2.0f * (float)Math.Atan(Math.Tan(0.5 * FovY3D) * Global.Map3DViewHeight / Global.DefaultMap3DViewHeight);
-        State.ProjectionMatrix3D = Matrix4.CreatePerspective(fovY, aspect.Value, 0.1f, 40.0f * Global.DistancePerBlock); // Max 3D map dimension is 41
+        State.ProjectionMatrix3D = Matrix4.CreatePerspective(fovY, aspect.Value, Near3D, Far3D);
+        State.DepthScale3D = Global.Map3DViewHeight > Global.DefaultMap3DViewHeight ? CalculateDepthScale3D() : 1.0f;
 
         State.ClearMatrices();
         State.PushModelViewMatrix(Matrix4.Identity);
@@ -85,6 +88,23 @@ public class Context
         this.height = height;
 
         SetRotation(rotation, true);
+    }
+
+    /// <summary>
+    /// The view is much wider in the immersive mode, so the corners of the near plane would be farther away
+    /// from the camera than the player is from a wall and it would be possible to look through walls.
+    /// This brings the near plane closer. The projected positions stay the same.
+    /// </summary>
+    static float CalculateDepthScale3D()
+    {
+        // The projection center is Near3D behind the camera position (see Matrix4.CreatePerspective),
+        // so the near plane can be a bit behind the camera position as well.
+        const float near = -0.5f * Near3D;
+
+        // Normalized depth of the wanted near plane with the normal projection. It is below -1 and the scale moves it to -1.
+        const float depth = (((2.0f * Near3D + Far3D) * near - 2.0f * Near3D * (Far3D + Near3D)) / (Far3D - Near3D) - Near3D) / (near + Near3D);
+
+        return 2.0f / (1.0f - depth);
     }
 
     public void UpdateAspect(float aspect)
