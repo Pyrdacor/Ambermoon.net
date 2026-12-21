@@ -119,6 +119,7 @@ namespace Ambermoon.Data.Legacy.Serialization
             }
 
             LoadFonts(codeHunks[0]);
+            LanguageFont.TryLoad(gameData, glyphs, largeGlyphs);
 
             #region Hunk 0 - Actions and texts
 

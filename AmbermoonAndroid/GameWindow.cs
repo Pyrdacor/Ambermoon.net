@@ -1161,10 +1161,12 @@ class GameWindow
             var tempStream = new MemoryStream(buffer);
             // If the builtin version has a base version, it can provide files called "Intro_texts.amb" and "Extro_texts.amb"
             // which only contains the intro and outro texts. It is then merged with the base version's Ambermoon_intro or Ambermoon_extro file.
+            // A translation can also provide its own intro and outro font as "Fonts.amb".
             var optionalAdditionalFiles = fallbackGameDataProvider == null ? null : new Dictionary<string, char>()
             {
                 { "Intro_texts.amb", 'A' },
-                { "Extro_texts.amb", 'A' }
+                { "Extro_texts.amb", 'A' },
+                { "Fonts.amb", 'A' }
             };
             gameData.LoadFromMemoryZip(tempStream, fallbackGameDataProvider, optionalAdditionalFiles, progressTracker, true);
             return gameData;

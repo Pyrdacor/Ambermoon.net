@@ -62,6 +62,25 @@ namespace Ambermoon.Data.Legacy
 	        return stringBuilder.ToString().Normalize(NormalizationForm.FormC);
         }
 
+        /// <summary>
+        /// Removes the diacritics of all characters which should not be kept,
+        /// e.g. because a font has no glyph for them.
+        /// </summary>
+        public static string RemoveDiacritics(string text, Func<char, bool> keepCharacter)
+        {
+            var stringBuilder = new StringBuilder(text.Length);
+
+            foreach (char c in text)
+            {
+                if (keepCharacter(c))
+                    stringBuilder.Append(c);
+                else
+                    stringBuilder.Append(RemoveDiacritics(c.ToString()));
+            }
+
+            return stringBuilder.ToString();
+        }
+
 		IEnumerable<byte> CharToGlyph(char ch, bool rune, char? fallbackChar = null)
         {
             bool extended = glyphCount > 94;

@@ -546,6 +546,7 @@ namespace Ambermoon.Data.Legacy.Serialization
             #endregion
 
             LoadFonts(DataReader.FromData(((Hunk)introHunks[0]).Data));
+            LanguageFont.TryLoad(gameData, glyphs, largeGlyphs);
 
             // Special handling of the new "remake-only" Intro_texts.amb
             if (gameData.Files.TryGetValue("Intro_texts.amb", out var introTextsContainer))
@@ -609,7 +610,7 @@ namespace Ambermoon.Data.Legacy.Serialization
                             {
                                 int commandIndex = textCommandGroups[i][t];
                                 var command = (TextCommand)textCommands[commandIndex];
-                                string commandText = new string(TextProcessor.RemoveDiacritics(commandTexts[t]).Where(ch => ch == ' ' || glyphs.ContainsKey(ch)).ToArray());
+                                string commandText = new string(TextProcessor.RemoveDiacritics(commandTexts[t], glyphs.ContainsKey).Where(ch => ch == ' ' || glyphs.ContainsKey(ch)).ToArray());
                                 textCommandTexts[command.Args[2]] = commandText;
 
                                 if (commandText.Length != 0 && firstWhiteTextCommandIndex != -1 && commandIndex >= firstWhiteTextCommandIndex)

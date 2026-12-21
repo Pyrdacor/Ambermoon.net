@@ -76,7 +76,7 @@ static class BaseGameLoader
             reader.BaseStream.Position = version.Offset;
             var buffer = reader.ReadBytes(version.Size);
             var gameData = new GameData(GameData.LoadPreference.PreferExtracted);
-            var optionalFiles = fallback == null ? null : new Dictionary<string, char> { { "Intro_texts.amb", 'A' }, { "Extro_texts.amb", 'A' } };
+            var optionalFiles = fallback == null ? null : new Dictionary<string, char> { { "Intro_texts.amb", 'A' }, { "Extro_texts.amb", 'A' }, { "Fonts.amb", 'A' } };
             gameData.LoadFromMemoryZip(new MemoryStream(buffer), fallback, optionalFiles, null);
             return gameData;
         }

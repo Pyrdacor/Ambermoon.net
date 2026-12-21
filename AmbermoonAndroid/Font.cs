@@ -280,7 +280,8 @@ namespace AmbermoonAndroid
         public Text CreateText(IGameRenderView renderView, Layer layer, Rect area, string text,
             byte displayLayer, TextAlign textAlign = TextAlign.Center, byte alpha = 255, Rect clipArea = null)
         {
-            text = new string(TextProcessor.RemoveDiacritics(text).Where(ch => ch == ' ' || glyphs.ContainsKey(upperOnly ? char.ToUpper(ch) : ch)).ToArray());
+            bool HasGlyph(char ch) => ch == ' ' || glyphs.ContainsKey(upperOnly ? char.ToUpper(ch) : ch);
+            text = new string(TextProcessor.RemoveDiacritics(text, HasGlyph).Where(HasGlyph).ToArray());
             var renderText = new Text(renderView, layer, text, glyphs, characters, displayLayer, spaceWidth, upperOnly,
                 textureAtlasIndexOffset, alpha, clipArea);
             renderText.Place(area, textAlign);
