@@ -541,6 +541,11 @@ partial class GameCore
     }
 
     /// <summary>
+    /// Monster group index of the active battle or null if no battle is active.
+    /// </summary>
+    public uint? ScriptBattleMonsterGroup() => BattleActive ? currentBattleInfo?.MonsterGroupIndex : null;
+
+    /// <summary>
     /// Combat background index of the active battle or null if no battle window is open.
     /// </summary>
     public uint? ScriptBattleBackground()

@@ -48,6 +48,7 @@ namespace Ambermoon;
 ///   answer &lt;word&gt;             answer the shown riddlemouth or say a word in the shown dictionary
 ///                             (dictionary index or word), e.g. after "trigger x y Mouth"
 ///   battlebg [index]          print the combat background of the active battle, optionally check it
+///   battlegroup [index]       print the monster group of the active battle, optionally check it
 ///   talk &lt;npc index&gt;          start a conversation with an NPC (like talking to it on the map)
 ///   say &lt;keyword&gt;             say a keyword (dictionary index or word) in the conversation
 ///   showitem &lt;item index&gt;     show an item of the active party member in the conversation
@@ -513,6 +514,14 @@ sealed class ScenarioScript
                         Console.WriteLine($"  battle background: {(background?.ToString() ?? "no battle")}");
                         if (parts.Length > 1)
                             Report(background == uint.Parse(parts[1]), $"battle background is {(background?.ToString() ?? "no battle")}, expected {parts[1]}");
+                        break;
+                    }
+                    case "battlegroup":
+                    {
+                        var group = game.ScriptBattleMonsterGroup();
+                        Console.WriteLine($"  battle monster group: {(group?.ToString() ?? "no battle")}");
+                        if (parts.Length > 1)
+                            Report(group == uint.Parse(parts[1]), $"battle monster group is {(group?.ToString() ?? "no battle")}, expected {parts[1]}");
                         break;
                     }
                     case "talk":
