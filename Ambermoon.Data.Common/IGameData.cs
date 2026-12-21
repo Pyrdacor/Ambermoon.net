@@ -22,7 +22,8 @@ namespace Ambermoon.Data
         German,
         French,
         Polish,
-        Czech
+        Czech,
+        Spanish
     }
 
     public static class GameLanguageExtensions
@@ -42,6 +43,8 @@ namespace Ambermoon.Data
                 return GameLanguage.Polish;
             if (languageString == "czech" || languageString == "český" || languageString == "česky" || languageString == "ces" || languageString == "cze" || languageString == "cs")
                 return GameLanguage.Czech;
+            if (languageString == "spanish" || languageString == "español" || languageString == "espanol" || languageString == "spa" || languageString == "es")
+                return GameLanguage.Spanish;
 
             return GameLanguage.English;
         }

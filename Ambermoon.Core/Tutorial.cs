@@ -52,8 +52,9 @@ namespace Ambermoon
 			{ GameLanguage.German, "Tutorial" },
 			{ GameLanguage.English, "Tutorial" },
 			{ GameLanguage.French, "Tutoriel" },
-			{ GameLanguage.Polish, "Tutoriál" },
-			{ GameLanguage.Czech, "Poradnik" }
+			{ GameLanguage.Polish, "Poradnik" },
+			{ GameLanguage.Czech, "Tutoriál" },
+			{ GameLanguage.Spanish, "Tutorial" }
 		}.ToImmutableDictionary();
 		static readonly ImmutableDictionary<GameLanguage, string> introduction = new Dictionary<GameLanguage, string>
 		{
@@ -61,7 +62,8 @@ namespace Ambermoon
 			{ GameLanguage.English, "Hi ~SELF~ and welcome to the Ambermoon Remake.^^Do you need a little introduction?" },
 			{ GameLanguage.French, "Bonjour ~SELF~ et bienvenue sur Ambermoon Remake.^^Avez-vous besoin d'une petite introduction ?" },
 			{ GameLanguage.Polish, "Cześć ~SELF~, witaj w Ambermoon Remake.^^Potrzebujesz małego wprowadzenia?" },
-			{ GameLanguage.Czech, "Ahoj ~SELF~ a vítej v remaku původního Ambermoon.^^Potřebuješ hru trochu představit?" }
+			{ GameLanguage.Czech, "Ahoj ~SELF~ a vítej v remaku původního Ambermoon.^^Potřebuješ hru trochu představit?" },
+			{ GameLanguage.Spanish, "Hola ~SELF~ y bienvenido al Ambermoon Remake.^^¿Necesitas una pequeña introducción?" }
 		}.ToImmutableDictionary();
 		static readonly ImmutableDictionary<GameLanguage, string[]> tips = new Dictionary<GameLanguage, string[]>
         {
@@ -176,7 +178,29 @@ namespace Ambermoon
 	            "nebo postavami, jako jsou NPC.",
 				// End
 	            "Teď už budu zticha. Bav se při hraní Ambermoonu!"
-			} }
+			} },
+            { GameLanguage.Spanish, new string[]
+            {
+                // Tip 1
+                "Los botones de la parte inferior derecha de la pantalla ofrecen muchas funciones útiles " +
+                "del juego. Si estás en la pantalla principal, puedes alternar los botones pulsando el " +
+                "botón derecho del ratón sobre esa zona o la tecla Intro. Así se desbloquean " +
+                "funciones adicionales.",
+                // Tip 2
+                "También puedes usar el teclado numérico para controlar esos botones. La disposición " +
+                "es exactamente igual que la de los botones del juego. Así, pulsar la tecla 7 equivale a " +
+                "pulsar el botón superior izquierdo (el ojo).",
+                // Tip 3
+                "En la parte superior ves los retratos de los personajes. Puedes hacer clic en ellos para " +
+                "elegir el personaje activo o hacer clic derecho para abrir los inventarios. Las teclas 1-6 " +
+                "también eligen un personaje y las teclas F1-F6 abren los inventarios.",
+                // Tip 4
+                "Puedes moverte por los mapas con el ratón, las teclas W, A, S, D o las flechas del cursor. En 2D " +
+                "puedes hacer clic derecho en el mapa para convertir el cursor en un cursor de acción e interactuar " +
+                "con objetos o personajes como los PNJ.",
+                // End
+                "Ahora me callo. ¡Diviértete jugando a Ambermoon!"
+            } }
 		}.ToImmutableDictionary();
 		static readonly ImmutableDictionary<GameLanguage, string[]> mobileTips = new Dictionary<GameLanguage, string[]>
 		{
@@ -311,6 +335,33 @@ namespace Ambermoon
                 "Pokud chceš toto úvodní vysvětlení vidět znovu, můžeš spustit novou hru a tam zapnout přepínač tutoriálu.",
                 // End
 	            "Teď už budu zticha. Bav se při hraní Ambermoonu!"
+			} },
+			{ GameLanguage.Spanish, new string[]
+			{
+                // Tip 1
+                "Los botones de la parte inferior derecha de la pantalla contienen muchas de las funciones " +
+                "del juego. En la pantalla principal puedes mostrar más botones tocando el botón de la " +
+                "esquina inferior derecha. Hay 3 páginas de botones que puedes ir alternando.",
+                // Tip 2
+                "Puedes moverte con la cruceta. Un toque corto en una flecha mueve al personaje un paso en la " +
+                "dirección elegida. Si mantienes el dedo en el centro de la cruceta y luego lo mueves, puedes " +
+                "caminar sin parar en cualquier dirección.",
+                // Tip 3
+                "Cuando eliges una acción como el ojo, verás un icono encima de tu personaje. Si después " +
+                "tocas un objeto en el mapa, el personaje activo interactuará con él. ¡Pero estas acciones " +
+                "tienen un alcance limitado!",
+                // Tip 4
+                "Puedes mantener el dedo pulsado sobre el mapa. Así interactúas directamente con los objetos. " +
+                "Esto también tiene un alcance limitado, así que debes estar cerca del objeto. En las zonas 3D " +
+                "también funciona con los objetos que tienes delante.",
+                // Tip 5
+                "Arriba ves los retratos de los personajes. Puedes tocar un retrato para elegir el personaje " +
+                "activo. Si mantienes el dedo sobre un retrato, entrarás en el inventario.",
+                // Tip 6
+                "Si quieres volver a ver esta introducción, puedes empezar una nueva partida y activar allí " +
+                "la opción del tutorial.",
+                // End
+                "Ahora me callo. ¡Diviértete jugando a Ambermoon!"
 			} },
 		}.ToImmutableDictionary();
 

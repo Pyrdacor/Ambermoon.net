@@ -85,6 +85,7 @@ internal class ThemeDefinition
             GameLanguage.French => "fr",
             GameLanguage.Polish => "pl",
             GameLanguage.Czech => "cz",
+            GameLanguage.Spanish => "es",
             _ => "en"
         };
 

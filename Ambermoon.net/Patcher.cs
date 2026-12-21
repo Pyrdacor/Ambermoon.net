@@ -106,7 +106,9 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
         var cultureName = culture?.Name ?? "";
         language = cultureName == "de" || cultureName.StartsWith("de-") ? GameLanguage.German :
             cultureName == "fr" || cultureName.StartsWith("fr-") ? GameLanguage.French :
-            cultureName == "pl" || cultureName.StartsWith("pl-") ? GameLanguage.Polish : GameLanguage.English;
+            cultureName == "pl" || cultureName.StartsWith("pl-") ? GameLanguage.Polish :
+            cultureName == "cs" || cultureName.StartsWith("cs-") ? GameLanguage.Czech :
+            cultureName == "es" || cultureName.StartsWith("es-") ? GameLanguage.Spanish : GameLanguage.English;
         var textureAtlas = textureAtlasManager.GetOrCreate(Layer.UI);
         var spriteFactory = renderView.SpriteFactory;
         var layer = renderView.GetLayer(Layer.UI);
@@ -222,6 +224,21 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
 					"Zrušit stahování",
 					"Nepodařilo se aplikovat záplatu. Stáhněte si prosím nejnovější verzi ručně."
 				}
+        },
+        { GameLanguage.Spanish, new string[]
+            {
+                "¿Quieres usar el patcher? Alarga un poco el tiempo de inicio y necesitas acceso a internet. A cambio, las nuevas versiones se detectarán automáticamente y podrán instalarse directamente.",
+                "Si más adelante decides usar el patcher, puedes activarlo manualmente en el archivo de configuración 'ambermoon.cfg'.",
+                "Haz clic para continuar",
+                "¡Hay una nueva versión disponible! ¿Quieres descargarla e instalarla ahora?",
+                "No se ha encontrado la nueva versión. Por favor, comunícaselo a Pyrdacor (trobt(at)web.de).",
+                "Error al descargar la nueva versión. Vuelve a intentarlo más tarde o descárgala manualmente.",
+                "Descargando Ambermoon {0} ...",
+                "{0} de {1}",
+                "Hecho",
+                "Cancelar descarga",
+                "Error al aplicar el parche. Descarga manualmente la versión más reciente."
+            }
         }
 		};
 

@@ -792,6 +792,12 @@ class GameWindow
                 "Zahájení hry ...",
                 "Příprava nové hry ..."
             }
+        },
+        { GameLanguage.Spanish, new string[]
+            {
+                "Iniciando el juego ...",
+                "Preparando nueva partida ..."
+            }
         }
         };
 

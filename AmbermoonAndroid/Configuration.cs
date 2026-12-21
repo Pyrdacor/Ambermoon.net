@@ -116,7 +116,8 @@ namespace AmbermoonAndroid
 			string l when l.StartsWith("de") => GameLanguage.German,
 			string l when l.StartsWith("fr") => GameLanguage.French,
 			string l when l.StartsWith("pl") => GameLanguage.Polish,
-			string l when l.StartsWith("cz") => GameLanguage.Czech,
+			string l when l.StartsWith("cs") || l.StartsWith("cz") => GameLanguage.Czech,
+			string l when l.StartsWith("es") => GameLanguage.Spanish,
 			_ => GameLanguage.English
 		};
 		public string ExternalMusicPath { get; set; } = "music";

@@ -301,6 +301,22 @@ namespace Ambermoon.Game
 					"$^Úžasné!",
 					"Děkuji, že jsi si zahrál ~INK 22~Ambermoon~INK 31~! Doufám, že jsi se bavil."
 				}
+            },
+            { GameLanguage.Spanish, new List<string>
+                {
+                    "Ha sido una aventura increíble, pero ahora tengo que despedirme.",
+                    "Los enanos de Gemstone necesitan voluntarios para reconstruir su capital.",
+                    "Espero que volvamos a vernos. ¡Buen viaje, amigo mío!",
+                    "$^...",
+                    "$^¡No tan deprisa, ~HERO~!",
+                    "$^¿Quién eres?",
+                    "Me llamo ~INK 17~Pyrdacor~INK 31~. No tengo mucho tiempo.",
+                    "Pero te diré una cosa: La aventura aún no ha terminado.",
+                    "$^¿De qué estás hablando?",
+                    "$^~INK 17~La tercera parte de la trilogía Amber~INK 31~ está planeada.",
+                    "$^¡Genial!",
+                    "¡Gracias por jugar a ~INK 22~Ambermoon~INK 31~! Espero que te hayas divertido."
+                }
             }
 		}.ToImmutableDictionary();
 

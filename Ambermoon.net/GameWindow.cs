@@ -870,6 +870,12 @@ class GameWindow(string id = "MainWindow") : IContextProvider, IScenarioScriptHo
                 "Zahájení hry ...",
                 "Příprava nové hry ..."
             }
+        },
+        { GameLanguage.Spanish, new string[]
+            {
+                "Iniciando el juego ...",
+                "Preparando nueva partida ..."
+            }
         }
     };
 
@@ -881,6 +887,7 @@ class GameWindow(string id = "MainWindow") : IContextProvider, IScenarioScriptHo
         { GameLanguage.French, "Le mod '{0}' contient du code. Ne le lancez que si vous faites confiance à l'auteur. Continuer?" },
         { GameLanguage.Polish, "Mod '{0}' zawiera kod programu. Uruchom go tylko, jeśli ufasz autorowi. Kontynuować?" },
         { GameLanguage.Czech, "Mod '{0}' obsahuje programový kód. Spusť ho, jen pokud autorovi důvěřuješ. Pokračovat?" },
+        { GameLanguage.Spanish, "El mod '{0}' contiene código de programa. Inícialo solo si confías en su autor. ¿Continuar?" },
         { GameLanguage.English, "The mod '{0}' contains program code. Only start it if you trust its author. Continue?" },
     };
 

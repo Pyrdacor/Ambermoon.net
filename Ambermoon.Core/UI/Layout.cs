@@ -1291,6 +1291,7 @@ namespace Ambermoon.UI
             { GameLanguage.French, ["Son et écran", "Graphismes", "Commandes et combat", "Jeu et interface", "Démarrage"] },
             { GameLanguage.Polish, ["Dźwięk i ekran", "Grafika", "Sterowanie i walka", "Gra i interfejs", "Start gry"] },
             { GameLanguage.Czech, ["Zvuk a obrazovka", "Grafika", "Ovládání a boj", "Hra a rozhraní", "Spuštění hry"] },
+            { GameLanguage.Spanish, ["Sonido y pantalla", "Gráficos", "Controles y combate", "Juego e interfaz", "Inicio del juego"] },
         }.ToImmutableDictionary();
 
         static readonly ImmutableDictionary<GameLanguage, string[]> OptionNames = new Dictionary<GameLanguage, string[]>
@@ -1449,6 +1450,37 @@ namespace Ambermoon.UI
                     "Automatický boj",
                     "Realistické osvětlení"
                 }
+            },
+            {
+                GameLanguage.Spanish,
+                new string[OptionCount]
+                {
+                    "Música",
+                    "Volumen",
+                    "Resolución",
+                    "Pantalla completa",
+                    "Filtro gráfico",
+                    "Superposición gráfica",
+                    "Efecto",
+                    "Velocidad de combate",
+                    "Movimiento 3D",
+                    "Girar con flechas",
+                    "Ayuda en botones",
+                    "Ayuda en estadísticas",
+                    "Suelo y techo 3D",
+                    "Niebla de distancia 3D",
+                    "Mostrar runas como texto",
+                    "Ranuras de guardado extra",
+                    "Música externa",
+                    "Mostrar logo de Pyrdacor",
+                    "Mostrar fantasy intro",
+                    "Mostrar intro",
+                    "Mostrar advanced logo",
+                    "Info al guardar/cargar",
+                    "Activar trucos",
+                    "Combate automático",
+                    "Iluminación realista"
+                }
             }
         }.ToImmutableDictionary();
 
@@ -1503,6 +1535,16 @@ namespace Ambermoon.UI
                     "Strop",
                     "Obojí"
                 }
+            },
+            {
+                GameLanguage.Spanish,
+                new string[4]
+                {
+                    "Nada",
+                    "Suelo",
+                    "Techo",
+                    "Ambos"
+                }
             }
         }.ToImmutableDictionary();
 
@@ -1522,6 +1564,9 @@ namespace Ambermoon.UI
             },
             {
                 GameLanguage.Czech, "Výchozí"
+            },
+            {
+                GameLanguage.Spanish, "Normal"
             }
         }.ToImmutableDictionary();
 
@@ -1541,6 +1586,9 @@ namespace Ambermoon.UI
             },
             {
                 GameLanguage.Czech, "Okno"
+            },
+            {
+                GameLanguage.Spanish, "Ventana"
             }
         }.ToImmutableDictionary();
 
@@ -1580,6 +1628,14 @@ namespace Ambermoon.UI
             },
             {
                 GameLanguage.Czech,
+                new string[2]
+                {
+                    "WASD",
+                    "QWEASD"
+                }
+            },
+            {
+                GameLanguage.Spanish,
                 new string[2]
                 {
                     "WASD",
@@ -1638,6 +1694,16 @@ namespace Ambermoon.UI
                     "5 tahů",
                     "10 tahů",
                     "15 tahů"
+                }
+            },
+            {
+                GameLanguage.Spanish,
+                new string[4]
+                {
+                    "Apagado",
+                    "5 rondas",
+                    "10 rondas",
+                    "15 rondas"
                 }
             }
         }.ToImmutableDictionary();

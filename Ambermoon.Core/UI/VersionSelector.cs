@@ -431,6 +431,7 @@ namespace Ambermoon.UI
                     GameLanguage.French => "Französisch",
                     GameLanguage.Polish => "Polnisch",
                     GameLanguage.Czech => "Tschechisch",
+                    GameLanguage.Spanish => "Spanisch",
 					_ => "Englisch"
                 },
                 GameLanguage.French => gameLanguage switch
@@ -439,6 +440,7 @@ namespace Ambermoon.UI
                     GameLanguage.French => "Français",
                     GameLanguage.Polish => "Polonais",
                     GameLanguage.Czech => "Tchèque",
+                    GameLanguage.Spanish => "Espagnol",
 					_ => "Anglais"
                 },
                 GameLanguage.Polish => gameLanguage switch
@@ -447,6 +449,7 @@ namespace Ambermoon.UI
                     GameLanguage.French => "Francuski",
                     GameLanguage.Polish => "Polski",
                     GameLanguage.Czech => "Czeski",
+                    GameLanguage.Spanish => "Hiszpański",
 					_ => "Angielski"
                 },
                 GameLanguage.Czech => gameLanguage switch
@@ -455,14 +458,25 @@ namespace Ambermoon.UI
 	                GameLanguage.French => "Francouzky",
 	                GameLanguage.Polish => "Polsky",
 	                GameLanguage.Czech => "Česky",
+	                GameLanguage.Spanish => "Španělsky",
 	                _ => "Anglicky"
 				},
+                GameLanguage.Spanish => gameLanguage switch
+                {
+                    GameLanguage.German => "Alemán",
+                    GameLanguage.French => "Francés",
+                    GameLanguage.Polish => "Polaco",
+                    GameLanguage.Czech => "Checo",
+                    GameLanguage.Spanish => "Español",
+                    _ => "Inglés"
+                },
 				_ => gameLanguage switch
                 {
                     GameLanguage.German => "German",
                     GameLanguage.French => "French",
                     GameLanguage.Polish => "Polish",
                     GameLanguage.Czech => "Czech",
+                    GameLanguage.Spanish => "Spanish",
 					_ => "English"
                 }
             };
@@ -476,6 +490,7 @@ namespace Ambermoon.UI
                 GameLanguage.French => "Choisir une version de données:    (?)",
                 GameLanguage.Polish => "Wybierz wersję gry:                (?)",
                 GameLanguage.Czech =>  "Vyberte verzi herních dat:         (?)",
+                GameLanguage.Spanish => "Elige una versión de datos:        (?)",
 				_ =>                   "Select a game data version:        (?)"
             };
         }
@@ -488,6 +503,7 @@ namespace Ambermoon.UI
                 GameLanguage.French => "La version des données concerne les données de base de l'Amiga. Cette version est indépendante de la version d'Ambermoon.net.",
                 GameLanguage.Polish => "Wersja danych gry odnosi się do danych bazowych Amigi. Ta wersja jest niezależna od wersji Ambermoon.net.",
                 GameLanguage.Czech =>  "Verze herních dat se vztahuje k základním datům Amigy. Tato verze je nezávislá na verzi Ambermoon.net.",
+                GameLanguage.Spanish => "La versión de los datos se refiere a los datos base de Amiga. Esta versión es independiente de la versión de Ambermoon.net.",
 				_ =>                   "The game data version relates to the Amiga base data. This version is independent of the Ambermoon.net version."
             };
 
@@ -506,6 +522,7 @@ namespace Ambermoon.UI
                     GameLanguage.French => "Sauvegarder au programme",
                     GameLanguage.Polish => "Zapis gry w ścieżce progr.",
                     GameLanguage.Czech =>  "Ulož do složky s programem",
+                    GameLanguage.Spanish => "Guardar junto al programa",
 					_ =>                   "Save games in program path"
                 }
                 : configuration.Language switch
@@ -514,6 +531,7 @@ namespace Ambermoon.UI
                     GameLanguage.French => "Sauvegarder aux données",
                     GameLanguage.Polish => "Zapis gry w ścieżce danych",
                     GameLanguage.Czech =>  "Ulož do složky s daty",
+                    GameLanguage.Spanish => "Guardar junto a los datos",
 					_ =>                   "Save games in data path"
                 };
         }
@@ -531,6 +549,8 @@ namespace Ambermoon.UI
                         "Zapisane gry są przechowywane obok pliku Ambermoon.net.exe w podfolderze 'Saves'.",
                     GameLanguage.Czech =>
 	                    "Uložené hry jsou uloženy vedle souboru Ambermoon.net.exe v podsložce 'Saves'.",
+                    GameLanguage.Spanish =>
+                        "Las partidas se guardan junto a Ambermoon.net.exe en la subcarpeta 'Saves'.",
 					_ =>
                         "Savegames are stored next to the Ambermoon.net.exe inside the sub-folder 'Saves'."
                 }
@@ -544,6 +564,8 @@ namespace Ambermoon.UI
                         "Zapisane gry są przechowywane w oryginalnej ścieżce danych i mogą nadpisywać oryginalne zapisy!",
                     GameLanguage.Czech =>
 	                    "Uložené hry jsou uloženy v originálním datovém souboru a mohou přepsat původní uložené hry!",
+                    GameLanguage.Spanish =>
+                        "¡Las partidas se guardan en la ruta de los datos originales y pueden sobrescribir las partidas originales!",
 					_ =>
                         "Savegames are stored in the original data path and may overwrite original savegames!"
                 };

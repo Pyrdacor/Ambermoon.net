@@ -131,6 +131,7 @@ public static class ImmersiveGraphics
         { GameLanguage.French, "Changer les boutons" },
         { GameLanguage.Polish, "Przełącz przyciski" },
         { GameLanguage.Czech, "Přepnout tlačítka" },
+        { GameLanguage.Spanish, "Cambiar botones" },
     };
 
     public static string GetButtonPageTooltip(GameLanguage gameLanguage) =>
@@ -143,6 +144,7 @@ public static class ImmersiveGraphics
         { GameLanguage.French, "Afficher/masquer les portraits (P)" },
         { GameLanguage.Polish, "Przełącz portrety (P)" },
         { GameLanguage.Czech, "Přepnout portréty (P)" },
+        { GameLanguage.Spanish, "Mostrar/ocultar retratos (P)" },
     };
 
     public static string GetPortraitsTooltip(GameLanguage gameLanguage) =>
@@ -155,6 +157,7 @@ public static class ImmersiveGraphics
         { GameLanguage.French, "Éclairage réaliste (L)" },
         { GameLanguage.Polish, "Realistyczne oświetlenie (L)" },
         { GameLanguage.Czech, "Realistické osvětlení (L)" },
+        { GameLanguage.Spanish, "Iluminación realista (L)" },
     };
 
     public static string GetLightingTooltip(GameLanguage gameLanguage) =>

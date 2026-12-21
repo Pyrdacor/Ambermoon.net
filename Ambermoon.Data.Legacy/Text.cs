@@ -204,6 +204,13 @@ namespace Ambermoon.Data.Legacy
 	            yield return (byte)(rune ? 89 : extended ? 122 : 25);
             else if (ch == 'ú' || ch == 'Ú')
 	            yield return (byte)(rune ? 84 : extended ? 123 : 62);
+            // the remake's own font has additional glyphs for Spanish
+            else if (ch == 'ñ' || ch == 'Ñ')
+	            yield return (byte)(rune ? 77 : glyphCount > 124 ? 124 : 13);
+            else if (ch == '¿')
+	            yield return (byte)(glyphCount > 125 ? 125 : 37);
+            else if (ch == '¡')
+	            yield return (byte)(glyphCount > 126 ? 126 : 36);
 			else if (ch == ' ')
                 yield return (byte)SpecialGlyph.SoftSpace;
             else if (ch == '$')

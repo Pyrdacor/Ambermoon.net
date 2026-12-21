@@ -483,7 +483,7 @@ public class ModQuests : IQuestLogSource
 }
 
 /// <summary>
-/// Texts of mods per language ("en", "de", "fr", "pl", "cz"). English is the fallback.
+/// Texts of mods per language ("en", "de", "fr", "pl", "cz", "es"). English is the fallback.
 /// </summary>
 public static class ModText
 {
@@ -493,6 +493,7 @@ public static class ModText
         GameLanguage.French => "fr",
         GameLanguage.Polish => "pl",
         GameLanguage.Czech => "cz",
+        GameLanguage.Spanish => "es",
         _ => "en"
     };
 

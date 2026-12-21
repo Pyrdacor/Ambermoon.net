@@ -130,6 +130,23 @@ namespace Ambermoon
 					{ Index.MobileTargetOutOfReach, "Mimo dosah"},
 					{ Index.WorldMapItemNeeded, "K zobrazení mapy světa potřebujete mít v inventáři mapu Lyramionu." }
 				}.ToImmutableDictionary()
+			},
+            { GameLanguage.Spanish, new Dictionary<Index, string>
+                {
+                    { Index.ReallyStartNewGame, "¿De verdad quieres empezar una nueva partida?" },
+                    { Index.FailedToLoadSavegame, "Error al cargar la partida." },
+                    { Index.FailedToLoadInitialSavegame, "Error al cargar la partida inicial." },
+                    { Index.FailedToLoadSavegameUseInitial, "Error al cargar la partida. En su lugar se ha cargado la partida inicial." },
+                    { Index.StartNewGameOrQuit, "¿Quieres empezar una nueva partida o salir del juego?" },
+                    { Index.RuneTableUsage, "Mientras lleves la tabla de runas en tu inventario, todas las runas se mostrarán ahora automáticamente como texto." },
+                    { Index.LoadCrashedGame, "Se ha encontrado una copia de seguridad de un cierre inesperado. ¿Quieres cargarla?" },
+                    { Index.FailedToRemoveCrashSavegame, "La copia de seguridad del cierre inesperado no se ha podido borrar automáticamente. Bórrala tú mismo, por favor. Está en la subcarpeta 'Save.99'." },
+                    { Index.GameSaved, "Guardada como ~INK 22~'{0}'~INK 31~."},
+                    { Index.GameLoaded, "Se ha cargado la ~INK 22~partida {0}~INK 31~."},
+                    { Index.InitialGameLoaded, "Se ha cargado la ~INK 22~partida inicial~INK 31~."},
+					{ Index.MobileTargetOutOfReach, "Fuera de alcance"},
+					{ Index.WorldMapItemNeeded, "Necesitas el mapa de Lyramion en tu inventario para ver el mapa del mundo." }
+				}.ToImmutableDictionary()
 			}
         }.ToImmutableDictionary();
 

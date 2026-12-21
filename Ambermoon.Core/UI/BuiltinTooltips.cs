@@ -178,7 +178,8 @@ namespace Ambermoon.UI
                 [GameLanguage.English] = "Strength^^Increases the max weight by 1kg per point.^^Also increases close-ranged damage by 1 every 25^points and long-ranged damage by 1 every 50 points.^^Currently +{0}kg^          +{1} close-ranged damage^          +{2} long-ranged damage",
                 [GameLanguage.French] = "Force^^Augmente le poids maximum de 1kg par point.^^Augmente également les dégâts au corps à^corps de 1 tous les 25 points et les^dégâts à distance de 1 tous les 50 points.^^Actuellement +{0}kg^             +{1} dégâts au corps à corps^             +{2} dégâts à distance",
                 [GameLanguage.Polish] = "Siła^^Zwiększa maksymalny udźwig o 1 kg na punkt.^^Zwiększa również obrażenia w walce wręcz o 1 co 25^punktów oraz obrażenia dystansowe o 1 co 50 punktów.^^Obecnie +{0} kg^        +{1} obrażeń w walce wręcz^        +{2} obrażeń dystansowych",
-                [GameLanguage.Czech] = "Síla^^Zvyšuje maximální nosnost o 1 kg za bod.^^Také zvyšuje poškození na blízko o 1 každých 25^bodů a poškození na dálku o 1 každých 50 bodů.^^V současné době +{0}kg^                +{1} poškození na blízko^                +{2} poškození na dálku"
+                [GameLanguage.Czech] = "Síla^^Zvyšuje maximální nosnost o 1 kg za bod.^^Také zvyšuje poškození na blízko o 1 každých 25^bodů a poškození na dálku o 1 každých 50 bodů.^^V současné době +{0}kg^                +{1} poškození na blízko^                +{2} poškození na dálku",
+                [GameLanguage.Spanish] = "Fuerza^^Aumenta el peso máximo en 1kg por punto.^^También aumenta el daño cuerpo a cuerpo en 1 cada^25 puntos y el daño a distancia en 1 cada 50 puntos.^^Actualmente +{0}kg^            +{1} daño cuerpo a cuerpo^            +{2} daño a distancia"
             }.ToImmutableDictionary());
 
             // Dexterity
@@ -188,7 +189,8 @@ namespace Ambermoon.UI
                 [GameLanguage.English] = "Dexterity^^Chance in percent to not trigger^a trap when messing with locks.^^Adds, together with Luck,^to the chance of avoiding fights.^^Increases long-ranged damage by 1 every 25 points^and close-ranged damage by 1 every 50 points.^^Currently {0}% trap avoid chance^          {1}% fight avoid chance^          +{2} long-ranged damage^          +{3} close-ranged damage",
                 [GameLanguage.French] = "Dextérité^^Chance en pourcentage de ne pas déclencher^un piège en manipulant des serrures.^^Ajoute, avec la Chance, aux chances d'éviter^les combats.^^Augmente les dégâts à longue portée de 1 tous les 25^points et à courte portée de 1 tous les 50 points.^^Actuellement {0}% de chances d'éviter les pièges^             {1}% de chances d'éviter les combats^             +{2} dégâts à longue portée^             +{3} dégâts à courte portée",
                 [GameLanguage.Polish] = "Zręczność^^Szansa w procentach, by nie uruchomić pułapki^podczas majstrowania przy zamkach.^^Dodaje się, wraz ze szczęściem,^do szansy na uniknięcie walki.^^Zwiększa obrażenia dystansowe o 1 co 25 punktów^oraz obrażenia w zwarciu o 1 co 50 punktów.^^Obecnie {0}% szansy na uniknięcie pułapki^        {1}% szansy na uniknięcie walki^        +{2} obrażeń dystansowych^        +{3} obrażeń w zwarciu",
-                [GameLanguage.Czech] = "Obratnost^^Šance v procentech nespustit^past při manipulaci se zámky.^^Přidává spolu se štěstím^k šanci vyhnout se boji.^^Zvyšuje poškození na dálku o 1 každých 25 bodů^a poškození na blízko o 1 každých 50 bodů.^^V současné době {0}% šance vyhnout se pasti^                {1}% šance vyhnout se boji^                +{2} poškození na dálku^                +{3} poškození na blízko"
+                [GameLanguage.Czech] = "Obratnost^^Šance v procentech nespustit^past při manipulaci se zámky.^^Přidává spolu se štěstím^k šanci vyhnout se boji.^^Zvyšuje poškození na dálku o 1 každých 25 bodů^a poškození na blízko o 1 každých 50 bodů.^^V současné době {0}% šance vyhnout se pasti^                {1}% šance vyhnout se boji^                +{2} poškození na dálku^                +{3} poškození na blízko",
+                [GameLanguage.Spanish] = "Destreza^^Probabilidad en porcentaje de no activar^una trampa al manipular cerraduras.^^Junto con la Suerte, aumenta la^probabilidad de evitar combates.^^Aumenta el daño a distancia en 1 cada 25 puntos^y el daño cuerpo a cuerpo en 1 cada 50 puntos.^^Actualmente {0}% evitar trampas^            {1}% evitar combates^            +{2} daño a distancia^            +{3} daño cuerpo a cuerpo"
             }.ToImmutableDictionary());
 
             // Stamina
@@ -198,7 +200,8 @@ namespace Ambermoon.UI
                 [GameLanguage.English] = "Stamina^^Increases defense by 1 every 25 points.^^Adds 1 additional LP on^level up for every 25 points.^^Currently +{0} defense, +{1} LP",
                 [GameLanguage.French] = "Énergie^^Augmente la défense de 1 tous les 25 points.^^Ajoute 1 PV supplémentaire au niveau^supérieur pour chaque tranche de 25 points.^^Actuellement +{0} défense, +{1} PV",
                 [GameLanguage.Polish] = "Wytrzymałość^^Zwiększa obronę o 1 co 25 punktów.^^Dodaje 1 dodatkowy PZ na poziom,^za każde 25 punktów.^^Obecnie +{0} do obrony, +{1} PZ",
-                [GameLanguage.Czech] = "Stamina^^Zvyšuje obranu o 1 každých 25 bodů.^^Přidává 1 další BZ na úrovni^za každých 25 bodů.^^V současné době +{0} obrana, +{1} BZ"
+                [GameLanguage.Czech] = "Stamina^^Zvyšuje obranu o 1 každých 25 bodů.^^Přidává 1 další BZ na úrovni^za každých 25 bodů.^^V současné době +{0} obrana, +{1} BZ",
+                [GameLanguage.Spanish] = "Resistencia^^Aumenta la defensa en 1 cada 25 puntos.^^Añade 1 PV adicional al subir de^nivel por cada 25 puntos.^^Actualmente +{0} defensa, +{1} PV"
             }.ToImmutableDictionary());
 
             return root.ToImmutable();
@@ -302,7 +305,26 @@ namespace Ambermoon.UI
 	            "Štěstí^^Šance vyhnout se účinku již spuštěné pasti.^Přidává spolu s obratností ^k šanci vyhnout se boji.^^Aktuálně {0}% šance vyhnout se účinku pasti^ {1}% šance vyhnout se boji",
 				// Anti-Magic
 	            "Anti-Magie^^Šance na blokování nepřátelských kouzel v procentech.^^V současné době {0}% šance na blokování kouzel"
-			} }
+			} },
+            { GameLanguage.Spanish, new string[]
+            {
+                // Strength
+                "Fuerza^^Aumenta el peso máximo en 1kg por punto.^^También aumenta el daño en 1 cada 25 puntos.^^Actualmente +{0}kg y +{1} de daño",
+                // Intelligence
+                "Inteligencia^^Añade 1 PM y 1 PAM adicionales al^subir de nivel por cada 25 puntos.^^Actualmente +{0} PM y PAM",
+                // Dexterity
+                "Destreza^^Probabilidad en porcentaje de no activar^una trampa al manipular cerraduras.^^Junto con la Suerte, aumenta la^probabilidad de evitar combates.^^Actualmente {0}% evitar trampas^            {1}% evitar combates",
+                // Speed
+                "Velocidad^^Con más velocidad actúas antes en combate.^^Cada 80 puntos puedes moverte 1 casilla más^por ronda.^^Actualmente puedes moverte {0} casilla(s).",
+                // Stamina
+                "Resistencia^^Aumenta la defensa en 1 cada 25 puntos.^^Actualmente +{0} defensa",
+                // Charisma
+                "Carisma^^Aumenta el precio de venta un 1%^por cada 10 puntos completos.^^Actualmente +{0}% precio de venta",
+                // Luck
+                "Suerte^^Probabilidad en porcentaje de evitar^el efecto de una trampa ya activada.^Junto con la Destreza, aumenta la^probabilidad de evitar combates.^^Actualmente {0}% evitar efecto de trampas^            {1}% evitar combates",
+                // Anti-Magic
+                "Antimagia^^Probabilidad en porcentaje de bloquear^hechizos enemigos.^^Actualmente {0}% de bloquear hechizos"
+            } }
 		}.ToImmutableDictionary();
 
         static readonly ImmutableDictionary<GameLanguage, string[]> SkillTooltips = new Dictionary<GameLanguage, string[]>
@@ -421,7 +443,30 @@ namespace Ambermoon.UI
 	            "Čtení kouzel^^Šance naučit se kouzlo ze svitku.^Jinak je svitek zničen.^^Aktuální šance: {0}%",
 				// Use magic
 	            "Sesílání kouzel^^Šance na úspěšné seslání kouzla.^Některá kouzla mají negativní účinky,^pokud se seslání nezdaří.^^Aktuální šance: {0}%",
-			} }
+			} },
+            { GameLanguage.Spanish, new string[]
+            {
+                // Attack
+                "Ataque^^Probabilidad de golpear a un enemigo.^^Actualmente {0}% de acierto",
+                // Parry
+                "Parada^^Probabilidad de bloquear un ataque enemigo.^Requiere la acción de combate 'Defender'.^^Actualmente {0}% de bloqueo",
+                // Swim
+                "Nadar^^Reducción de daño al nadar.^^Actualmente {0}% de reducción de daño",
+                // Crit
+                "Golpe crítico^^Probabilidad de matar a un enemigo de un golpe.^No funciona contra jefes.^^Probabilidad actual: {0}%",
+                // Find traps
+                "Detectar trampas^^Probabilidad de encontrar la trampa^de una cerradura.^^Probabilidad actual: {0}%",
+                // Disarm traps
+                "Desactivar trampas^^Probabilidad de desactivar una trampa^de cerradura encontrada.^^Probabilidad actual: {0}%",
+                // Lockpick
+                "Abrir cerraduras^^Probabilidad de abrir una cerradura sin ganzúa.^No funciona en puertas que requieren llave.^^Probabilidad actual: {0}%",
+                // Search
+                "Buscar^^Probabilidad de encontrar tesoros secretos.^Los valores altos permiten encontrar^ciertos cofres.",
+                // Read magic
+                "Leer pergaminos^^Probabilidad de aprender un hechizo^de un pergamino.^Si falla, el pergamino se destruye.^^Probabilidad actual: {0}%",
+                // Use magic
+                "Usar magia^^Probabilidad de lanzar un hechizo con éxito.^Algunos hechizos tienen efectos negativos^si fallan.^^Probabilidad actual: {0}%",
+            } }
 		}.ToImmutableDictionary();
 
         static readonly ImmutableDictionary<GameLanguage, ImmutableDictionary<Condition, string>> ConditionTooltips = new Dictionary<GameLanguage, ImmutableDictionary<Condition, string>>
@@ -600,7 +645,42 @@ namespace Ambermoon.UI
 				{ Condition.DeadAshes, "Postava se neúčastní bitev.^Nemůže komunikovat.^Její popel se musí nejprve přeměnit^na tělo, aby mohla být vzkříšena." },
 				// DeadDust
 				{ Condition.DeadDust, "Postava se neúčastní bitev.^Nemůže komunikovat.^Její prach se musí přeměnit v popel^a pak na tělo, aby mohla být vzkříšena." }
-			}.ToImmutableDictionary() }
+			}.ToImmutableDictionary() },
+            { GameLanguage.Spanish, new Dictionary<Condition, string>
+            {
+                // Irritated
+                { Condition.Irritated, "El personaje no puede lanzar hechizos.^^Solo activo durante el combate." },
+                // Crazy
+                { Condition.Crazy, "El personaje hace acciones al azar en combate.^Su inventario no es accesible." },
+                // Sleep
+                { Condition.Sleep, "El personaje no puede actuar en combate.^Cualquier daño anula el estado.^^Solo activo durante el combate." },
+                // Panic
+                { Condition.Panic, "El personaje intenta huir.^No puede actuar en combate.^Inventario no accesible.^^Solo activo durante el combate." },
+                // Blind
+                { Condition.Blind, "El personaje no puede ver.^Sin radio de luz en los mapas 2D.^Oscuridad total en los mapas 3D." },
+                // Drugged
+                { Condition.Drugged, "El personaje está bajo el efecto de drogas.^Control difícil y efectos visuales.^El personaje no puede lanzar hechizos." },
+                // Exhausted
+                { Condition.Exhausted, "Todos los atributos y habilidades^se reducen temporalmente a la mitad.^Se elimina durmiendo." },
+                // Unused
+                { Condition.Fleeing, "" },
+                // Lamed
+                { Condition.Lamed, "No puede moverse ni atacar." },
+                // Poisoned
+                { Condition.Poisoned, "El personaje recibe daño en cada^ronda de combate o cada hora.^^Daño por ronda de combate: 1-5^Daño por hora: 1-5" },
+                // Petrified
+                { Condition.Petrified, "El inventario no es accesible.^El personaje no puede hacer^nada y no envejece." },
+                // Diseased
+                { Condition.Diseased, "El personaje pierde cada día un punto^de un atributo al azar." },
+                // Aging
+                { Condition.Aging, "El personaje envejece cada día.^Según su raza, morirá^al llegar a cierta edad.^^Edad: {0}^Edad máxima: {1}" },
+                // DeadCorpse
+                { Condition.DeadCorpse, "El personaje no participa en combates.^No puede comunicarse." },
+                // DeadAshes
+                { Condition.DeadAshes, "El personaje no participa en combates.^No puede comunicarse.^Sus cenizas deben convertirse primero^en carne para resucitarlo." },
+                // DeadDust
+                { Condition.DeadDust, "El personaje no participa en combates.^No puede comunicarse.^Su polvo debe convertirse en cenizas^y luego en carne para resucitarlo." }
+            }.ToImmutableDictionary() }
 		}.ToImmutableDictionary();
 
         // Replaces the condition tooltips above if the extended curse effects are active (Ambermoon Advanced)
@@ -645,6 +725,14 @@ namespace Ambermoon.UI
                 { Condition.Poisoned, "Postava dostává poškození^každé bojové kolo nebo hodinu.^^Poškození za bojové kolo: 1-{0}^Poškození za hodinu: 1-5" },
                 { Condition.Diseased, "Postava ztrácí každý den bod^náhodného atributu.^^Poškození a obrana jsou v boji^sníženy na polovinu." },
                 { Condition.Aging, "Postava stárne každým dnem.^Závisí to na její rase.^nakonec zemře v určitém věku.^^V boji -10% za kolo (max. -50%)^k šanci na zásah a zablokování,^poškození a obraně.^Nesčítá se s postihy^za slepotu nebo nemoc.^^Věk: {0}^Max. věk: {1}" }
+            }.ToImmutableDictionary() },
+            { GameLanguage.Spanish, new Dictionary<Condition, string>
+            {
+                { Condition.Blind, "El personaje no puede ver.^Sin radio de luz en los mapas 2D.^Oscuridad total en los mapas 3D.^^-50% de acierto y bloqueo en combate." },
+                { Condition.Drugged, "El personaje está bajo el efecto de drogas.^Control difícil y efectos visuales.^^-25% de probabilidad de lanzar hechizos.^-25% de acierto en combate." },
+                { Condition.Poisoned, "El personaje recibe daño en cada^ronda de combate o cada hora.^^Daño por ronda de combate: 1-{0}^Daño por hora: 1-5" },
+                { Condition.Diseased, "El personaje pierde cada día un punto^de un atributo al azar.^^El daño y la defensa se reducen^a la mitad en combate." },
+                { Condition.Aging, "El personaje envejece cada día.^Según su raza, morirá^al llegar a cierta edad.^^En combate -10% por ronda (máx. -50%)^al acierto y al bloqueo,^al daño y a la defensa.^No se suma a las penalizaciones^por ceguera o enfermedad.^^Edad: {0}^Edad máxima: {1}" }
             }.ToImmutableDictionary() }
         }.ToImmutableDictionary();
 
@@ -824,7 +912,42 @@ namespace Ambermoon.UI
 				" na ",
 				// MagicIntBonus
 				"^ Bonus: BM a BUK +INT/25 ({0})"
-			} }
+			} },
+            { GameLanguage.Spanish, new string[]
+            {
+                // Age
+                "Edad del personaje^^Muere al llegar a la edad máxima de {0}.",
+                // LP
+                "Puntos de vida^^Cuando llegan a 0,^el personaje muere.",
+                // SP
+                "Puntos de magia^^Se usan para lanzar hechizos.",
+                // SLP
+                "Puntos de aprendizaje de magia^^Se usan para aprender hechizos.",
+                // TP
+                "Puntos de entrenamiento^^Se usan para mejorar^habilidades con entrenadores.",
+                // Gold
+                "Oro^^La moneda de Ambermoon.^Se usa para comprar mercancías.",
+                // Food
+                "Raciones^^En cada descanso (salvo en posadas),^cada personaje consume 1 ración^para recuperar PV y PM.",
+                // Damage
+                "Daño^^Valor base del daño en combate.^^Depende del equipo y de la fuerza.",
+                // Defense
+                "Defensa^^Valor base de la reducción del^daño físico en combate.^^Depende del equipo y de la resistencia.",
+                // EPPre50
+                "Puntos de experiencia^^Se necesitan para subir de nivel.^^Siguiente nivel con {0} EXP.",
+                // EP50
+                "Puntos de experiencia^^Se necesitan para subir de nivel.^^Ya has alcanzado el nivel máximo.",
+                // LevelWithAPRIncrease
+                "Nivel del personaje^^Cada subida de nivel aumenta los^valores del personaje en:^^ PV : {0,-10}{1} PE : {2}{3}^^Los ataques por ronda aumentan^en ciertos niveles:^^ {5}^^Ataques por ronda: {4}",
+                // LevelWithoutAPRIncrease
+                "Nivel del personaje^^Cada subida de nivel aumenta los^valores del personaje en:^^ PV : {0,-10}{1} PE : {2}{3}^^Ataques por ronda: {4}",
+                // MagicLevelUpValues
+                " PM : {0}^ PAM: {1,-10}",
+                // RangeOperator
+                " a ",
+                // MagicIntBonus
+                "^ Bono: PM y PAM +INT/25 ({0})"
+            } }
 		}.ToImmutableDictionary();
     }
 }
