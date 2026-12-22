@@ -12,6 +12,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -35,8 +36,10 @@ file class SafeHttpClient(HttpClientHandler handler, bool disposeHandler = false
 
 internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAtlasManager textureAtlasManager)
 {
-    const string RecentInfoUrl = "https://ambermoon-net.pyrdacor.net/download/recent.txt";
-    const string PatchBaseUrl = "https://ambermoon-net.pyrdacor.net/download/";
+    // The newest releases first. The list (instead of releases/latest) also works if the latest flag is on another
+    // release of the repository (e.g. Ambermoon DC), drafts and pre-releases are skipped.
+    const string ReleasesUrl = "https://api.github.com/repos/Pyrdacor/Ambermoon.net/releases?per_page=5";
+    static readonly Regex ReleaseTagRegex = new(@"^v([0-9]+)\.([0-9]+)\.([0-9]+)$");
     string patchUrl;
     IColoredRect background = null;
     readonly List<ILayerSprite> borders = [];
@@ -321,7 +324,10 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
         try
         {
             httpClient.Timeout = TimeSpan.FromMilliseconds(timeout);
-            using var response = httpClient.GetAsync(RecentInfoUrl).Result;
+            using var request = new HttpRequestMessage(HttpMethod.Get, ReleasesUrl);
+            request.Headers.UserAgent.ParseAdd("Ambermoon.net-Patcher"); // the GitHub API rejects requests without user agent
+            request.Headers.Accept.ParseAdd("application/vnd.github+json");
+            using var response = httpClient.SendAsync(request).Result;
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
@@ -330,11 +336,11 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
                 return;
             }
 
-            version = response.Content.ReadAsStringAsync().Result;
-            var versionRegex = new Regex(@"^([0-9]+)\.([0-9]+)\.([0-9]+)$");
-            Match match = null;
+            var newestRelease = FindNewestRelease(response.Content.ReadAsStringAsync().Result);
+            var assemblyVersion = Assembly.GetEntryAssembly().GetName().Version;
+            var installedVersion = new Version(assemblyVersion.Major, assemblyVersion.Minor, Math.Max(0, assemblyVersion.Build));
 
-            if (version == null || !(match = versionRegex.Match(version)).Success)
+            if (newestRelease == null || newestRelease.Value.Version <= installedVersion)
             {
                 finished = true;
                 handler?.Dispose();
@@ -342,40 +348,8 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
                 return;
             }
 
-            int major = int.Parse(match.Groups[1].Value);
-            int minor = int.Parse(match.Groups[2].Value);
-            int patch = int.Parse(match.Groups[3].Value);
-				var assembly = Assembly.GetEntryAssembly();
-				var assemblyVersion = assembly.GetName().Version;
-
-            if (assemblyVersion.Major > major)
-            {
-                finished = true;
-                handler?.Dispose();
-                noPatchAction?.Invoke();
-                return;
-            }
-
-            if (assemblyVersion.Major == major)
-            {
-                if (assemblyVersion.Minor > minor)
-                {
-                    finished = true;
-                    handler?.Dispose();
-                    noPatchAction?.Invoke();
-                    return;
-                }
-
-                if (assemblyVersion.Minor == minor && assemblyVersion.Build >= patch)
-                {
-                    finished = true;
-                    handler?.Dispose();
-                    noPatchAction?.Invoke();
-                    return;
-                }
-            }
-
-            patchUrl = PatchBaseUrl + version + "/" + GetPatchFileName();
+            version = newestRelease.Value.Version.ToString(3);
+            patchUrl = newestRelease.Value.DownloadUrl;
         }
         catch (Exception ex)
         {
@@ -724,6 +698,44 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
 
         if (cleanUpCursor)
             cursor?.Destroy();
+    }
+
+    /// <summary>
+    /// Newest published release with a package for this platform, null if there is none.
+    /// </summary>
+    static (Version Version, string DownloadUrl)? FindNewestRelease(string releasesJson)
+    {
+        using var document = JsonDocument.Parse(releasesJson);
+        string fileName = GetPatchFileName();
+        (Version Version, string DownloadUrl)? newestRelease = null;
+
+        foreach (var release in document.RootElement.EnumerateArray())
+        {
+            if (release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean())
+                continue;
+
+            var match = ReleaseTagRegex.Match(release.GetProperty("tag_name").GetString() ?? "");
+
+            if (!match.Success)
+                continue;
+
+            var version = new Version(int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value), int.Parse(match.Groups[3].Value));
+
+            if (newestRelease != null && version <= newestRelease.Value.Version)
+                continue;
+
+            // a release whose package for this platform is missing (e.g. still uploading) is skipped
+            foreach (var asset in release.GetProperty("assets").EnumerateArray())
+            {
+                if (asset.GetProperty("name").GetString() == fileName)
+                {
+                    newestRelease = (version, asset.GetProperty("browser_download_url").GetString());
+                    break;
+                }
+            }
+        }
+
+        return newestRelease;
     }
 
     static string GetPatchFileName()

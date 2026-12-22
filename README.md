@@ -12,18 +12,20 @@ You can also download the game on my website at www.pyrdacor.net!
 
 Platform | Download 1.17.1
 --- | :-:
-**Windows 64bit** | [Link](https://ambermoon-net.pyrdacor.net/download/recent/Ambermoon.net-Windows.zip)
-**Linux 64bit** | [Link](https://ambermoon-net.pyrdacor.net/download/recent/Ambermoon.net-Linux.tar.gz)
-**Mac 64bit (Intel processor)** | [Link](https://ambermoon-net.pyrdacor.net/download/recent/Ambermoon.net-Mac.zip)
-**Mac 64bit (ARM processor, M1, M2, etc)** | [Link](https://ambermoon-net.pyrdacor.net/download/recent/Ambermoon.net-Mac-ARM.zip)
-**Windows 32bit** | [Link](https://ambermoon-net.pyrdacor.net/download/recent/Ambermoon.net-Windows32Bit.zip)
+**Windows 64bit** | [Link](https://github.com/Pyrdacor/Ambermoon.net/releases/latest/download/Ambermoon.net-Windows.zip)
+**Windows 64bit (Installer)** | [Link](https://github.com/Pyrdacor/Ambermoon.net/releases/latest/download/AmbermoonInstall.exe)
+**Linux 64bit** | [Link](https://github.com/Pyrdacor/Ambermoon.net/releases/latest/download/Ambermoon.net-Linux.tar.gz)
+**Mac 64bit (Intel processor)** | [Link](https://github.com/Pyrdacor/Ambermoon.net/releases/latest/download/Ambermoon.net-Mac.zip)
+**Mac 64bit (ARM processor, M1, M2, etc)** | [Link](https://github.com/Pyrdacor/Ambermoon.net/releases/latest/download/Ambermoon.net-Mac-ARM.zip)
+**Windows 32bit** | [Link](https://github.com/Pyrdacor/Ambermoon.net/releases/latest/download/Ambermoon.net-Windows32Bit.zip)
+**Android (APK)** | [Link](https://github.com/Pyrdacor/Ambermoon.net/releases/latest/download/com.pyrdacor.AmbermoonAndroid-Signed.apk)
 
 
 Problems? The [FAQ](FAQ.md) might help.
 
-Other platforms like Android, iOS or Raspberry Pi4 might follow later.
+Other platforms like iOS or Raspberry Pi4 might follow later.
 
-[![Build status](https://ci.appveyor.com/api/projects/status/cr6temgl1vknho6t?svg=true)](https://ci.appveyor.com/project/Pyrdacor/ambermoon-net)
+[![Release](https://github.com/Pyrdacor/Ambermoon.net/actions/workflows/release.yml/badge.svg)](https://github.com/Pyrdacor/Ambermoon.net/actions/workflows/release.yml)
 
 ### Amiga versions
 
