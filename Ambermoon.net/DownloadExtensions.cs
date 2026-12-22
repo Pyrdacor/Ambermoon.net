@@ -8,7 +8,13 @@ namespace Ambermoon
 {
     internal static class DownloadExtensions
     {
-        public static async Task DownloadAsync(this HttpClient client, string requestUri, Stream destination,
+        /// <summary>
+        /// Downloads the content of the given uri. Returns true if it was downloaded completely,
+        /// false if the status code was not OK or the download was cancelled. Errors and
+        /// timeouts throw. The progress is only reported while downloading, the caller
+        /// finishes the download after awaiting this method.
+        /// </summary>
+        public static async Task<bool> DownloadAsync(this HttpClient client, string requestUri, Stream destination,
             IProgress<float> progress, IProgress<long> progressInBytes, Action<long?> reportTotalSize,
             Action<System.Net.HttpStatusCode> reportStatusCode, CancellationToken cancellationToken = default)
         {
@@ -18,41 +24,31 @@ namespace Ambermoon
             reportStatusCode?.Invoke(response.StatusCode);
 
             if (response.StatusCode != System.Net.HttpStatusCode.OK)
-                return;
+                return false;
 
             var contentLength = response.Content.Headers.ContentLength;
             reportTotalSize?.Invoke(contentLength);
 
             using var download = await response.Content.ReadAsStreamAsync(cancellationToken);
 
-            // Ignore progress reporting when no progress reporter was 
+            // Ignore progress reporting when no progress reporter was
             // passed or when the content length is unknown
-            if (progress == null || !contentLength.HasValue)
+            if (progress == null || !contentLength.HasValue || contentLength.Value <= 0)
             {
                 await download.CopyToAsync(destination, cancellationToken);
-                return;
+                return !cancellationToken.IsCancellationRequested;
             }
 
             // Convert absolute progress (bytes downloaded) into relative progress (0% - 100%)
             var relativeProgress = new Progress<long>(totalBytes =>
             {
-                progressInBytes.Report(totalBytes);
-                progress.Report((float)totalBytes / contentLength.Value);                
+                progressInBytes?.Report(totalBytes);
+                progress.Report((float)totalBytes / contentLength.Value);
             });
             // Use extension method to report progress while downloading
-            try
-            {
-                await download.CopyToAsync(destination, 81920, relativeProgress, cancellationToken);
-            }
-            catch (TaskCanceledException)
-            {
-                if (!cancellationToken.IsCancellationRequested)
-                {
-                    progress.Report(-1); // report error
-                    return;
-                }
-            }
-            progress.Report(1);
+            await download.CopyToAsync(destination, 81920, relativeProgress, cancellationToken);
+
+            return !cancellationToken.IsCancellationRequested;
         }
 
         public static async Task CopyToAsync(this Stream source, Stream destination, int bufferSize,

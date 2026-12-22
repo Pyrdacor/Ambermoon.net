@@ -3,8 +3,11 @@ using Ambermoon.Data.Enumerations;
 using Ambermoon.Render;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Formats.Tar;
 using System.Globalization;
+using System.IO.Compression;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -12,6 +15,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -40,7 +44,10 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
     // release of the repository (e.g. Ambermoon DC), drafts and pre-releases are skipped.
     const string ReleasesUrl = "https://api.github.com/repos/Pyrdacor/Ambermoon.net/releases?per_page=5";
     static readonly Regex ReleaseTagRegex = new(@"^v([0-9]+)\.([0-9]+)\.([0-9]+)$");
-    string patchUrl;
+    const int ErrorCancelled = 1223; // the user declined the admin rights
+    sealed record ReleasePackage(Version Version, string DownloadUrl, long Size, string Sha256);
+    ReleasePackage release;
+    bool needsElevation = false;
     IColoredRect background = null;
     readonly List<ILayerSprite> borders = [];
     readonly List<UI.UIText> texts = [];
@@ -340,7 +347,7 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
             var assemblyVersion = Assembly.GetEntryAssembly().GetName().Version;
             var installedVersion = new Version(assemblyVersion.Major, assemblyVersion.Minor, Math.Max(0, assemblyVersion.Build));
 
-            if (newestRelease == null || newestRelease.Value.Version <= installedVersion)
+            if (newestRelease == null || newestRelease.Version <= installedVersion)
             {
                 finished = true;
                 handler?.Dispose();
@@ -348,8 +355,8 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
                 return;
             }
 
-            version = newestRelease.Value.Version.ToString(3);
-            patchUrl = newestRelease.Value.DownloadUrl;
+            release = newestRelease;
+            version = release.Version.ToString(3);
         }
         catch (Exception ex)
         {
@@ -379,9 +386,12 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
             return;
         }
 
-        if (!TestWritePermission())
+        // On Windows the patcher asks for admin rights if needed (e.g. if installed in the program files).
+        needsElevation = !TestWritePermission();
+
+        if (needsElevation && !OperatingSystem.IsWindows())
         {
-            Console.WriteLine($"There is a new version but the patcher has no write permission to the installation directory \"{Configuration.ExecutableDirectoryPath}\". Try to start the game as an administrator to allow the patcher to update the files.");
+            Console.WriteLine($"There is a new version but the patcher has no write permission to the installation directory \"{Configuration.ExecutableDirectoryPath}\". Make the directory writable to allow the patcher to update the files.");
             handler?.Dispose();
             noPatchAction?.Invoke();
             return;
@@ -395,208 +405,7 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
         AddText(GetText(TextId.NewVersionAvailable), textArea, Data.Enumerations.Color.White);
         AddButton(ButtonType.Yes, clientArea.X + clientArea.Width / 2 - 40, clientArea.Y + 76, () =>
         {
-            CleanUpTextsAndButtons();
-            AddText(string.Format(GetText(TextId.Downloading), version), new Rect(clientArea.X, clientArea.Y + 4, clientArea.Width, 7), Data.Enumerations.Color.LightGreen, TextAlign.Center);
-            AddSunkenBox(new Rect(clientArea.X + 3, clientArea.Y + 31, clientArea.Width - 6, 18));
-            var textProgressInBytes = AddText("", new Rect(clientArea.X + 54, clientArea.Y + 32 + 20, clientArea.Width - 58, 7), Data.Enumerations.Color.White, TextAlign.Right);
-            var textProgress = AddText("0%", new Rect(clientArea.X + 4, clientArea.Y + 32 + 20, 50, 7), Data.Enumerations.Color.White, TextAlign.Left, 51);
-            var progressBar = FillArea(new Rect(clientArea.X + 4, clientArea.Y + 32, 0, 16), Ambermoon.Render.Color.Green, 2);
-            filledAreas.Add(progressBar);
-            var cancellationTokenSource = new CancellationTokenSource();
-
-            static string MBString(long bytes)
-            {
-                return $"{bytes / (1024 * 1024)}.{Util.Floor((float)(bytes % (1024 * 1024)) / (1024 * 1024) * 10.0f)} MB";
-            }
-
-            try
-            {
-                var httpClient = new SafeHttpClient(handler, true);
-                httpClient.Timeout = TimeSpan.FromMinutes(60); // limit to 1h download time
-                float totalProgress = -1.0f;
-                long totalBytes = -1;
-
-                long? totalSize = null;
-                var memoryStream = new MemoryStream();
-                var progress = new Progress<float>(progress =>
-                {
-                    if (progress < 0.0f) // error
-                    {
-                        finished = true;
-                        httpClient?.Dispose();
-                        clickHandler = noPatchAction;
-                        lock (uiLock)
-                        {
-                            uiChanges.Enqueue(() =>
-                            {
-                                CleanUpTextsAndButtons(true);
-                                AddText(GetText(TextId.FailedToDownload),
-                                    textArea, Data.Enumerations.Color.LightRed, TextAlign.Left, 50, true);
-                                AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 64, clientArea.Width, 7),
-                                    Data.Enumerations.Color.White, TextAlign.Center, 50, true);
-                            });
-                        }
-                        return;
-                    }
-
-                    if (progress > totalProgress)
-                        totalProgress = progress;
-
-                    lock (uiLock)
-                    {
-                        uiChanges.Enqueue(() =>
-                        {
-                            progressBar.Resize(Util.Round((clientArea.Width - 8) * totalProgress), progressBar.Height);
-                        });
-                    }
-
-                    if (progress >= 1.0f)
-                    {
-                        finished = true;
-                        httpClient?.Dispose();
-
-                        if (cancellationTokenSource.IsCancellationRequested)
-                        {
-                            noPatchAction?.Invoke();
-                            return;
-                        }
-
-                        lock (uiLock)
-                        {
-                            uiChanges.Enqueue(() =>
-                            {
-                                textProgress.SetText(renderView.TextProcessor.CreateText(GetText(TextId.Done)));
-                                string totalSizeString = MBString(totalSize.Value);
-                                textProgressInBytes.SetText(renderView.TextProcessor.CreateText(string.Format(GetText(TextId.Progress), totalSizeString, totalSizeString)));
-                            });
-                        }
-
-                        var tempPath = Path.GetTempFileName();
-                        using var fileStream = File.OpenWrite(tempPath);
-                        memoryStream.Position = 0;
-                        memoryStream.CopyTo(fileStream);
-
-                        lock (uiLock)
-                        {
-                            uiChanges.Enqueue(() =>
-                            {
-                                buttons.ForEach(b => b?.Destroy());
-                                buttons.Clear();
-                                buttonBackgrounds.ForEach(b => b?.Delete());
-                                buttonBackgrounds.Clear();
-                                AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 78, clientArea.Width, 7),
-                                    Data.Enumerations.Color.White, TextAlign.Center, 50, true);
-                            });
-                        }
-
-                        clickHandler = () =>
-                        {
-                            WriteAndRunInstaller(tempPath, closeAppAction);
-                        };
-                    }
-                    else if (!finished)
-                    {
-                        lock (uiLock)
-                        {
-                            uiChanges.Enqueue(() =>
-                            {
-                                if (buttons.Count == 0)
-                                {
-                                    var button = AddButton(ButtonType.DisarmTrap, clientArea.X + clientArea.Width / 2 - UI.Button.Width / 2, clientArea.Y + 78, () =>
-                                    {
-                                        cancellationTokenSource.Cancel();
-                                    }, 20, true);
-                                    button.Tooltip = GetText(TextId.AbortButton);
-                                    button.TooltipColor = Data.Enumerations.Color.LightRed;
-                                    button.TooltipOffset = new Position(0, -4);
-                                }
-
-                                textProgress.SetText(renderView.TextProcessor.CreateText($"{Util.Round(totalProgress * 100.0f)}%"));
-                            });
-                        }
-                    }
-                });
-                var progressInBytes = new Progress<long>(bytes =>
-                {
-                    if (totalSize != null && totalSize > 0 && bytes > totalBytes)
-                    {
-                        totalBytes = bytes;
-
-                        string sizeString = bytes switch
-                        {
-                            < 1024 => $"{totalBytes} B",
-                            < 1024 * 1024 => $"{totalBytes / 1024} KB",
-                            _ => MBString(totalBytes)
-                        };
-
-                        lock (uiLock)
-                        {
-                            uiChanges.Enqueue(() =>
-                            {
-                                textProgressInBytes.SetText(renderView.TextProcessor.CreateText(string.Format(GetText(TextId.Progress), sizeString, MBString(totalSize.Value))));
-                            });
-                        }
-                    }
-                });
-                Task.Run(async () =>
-                {
-                    try
-                    {
-                        await httpClient.DownloadAsync(patchUrl, memoryStream, progress, progressInBytes, size => totalSize = size, statusCode =>
-                        {
-                            if (statusCode != HttpStatusCode.OK)
-                            {
-                                finished = true;
-                                httpClient?.Dispose();
-                                clickHandler = noPatchAction;
-                                lock (uiLock)
-                                {
-                                    uiChanges.Enqueue(() =>
-                                    {
-                                        CleanUpTextsAndButtons(true);
-                                        AddText(GetText(statusCode == HttpStatusCode.NotFound ? TextId.VersionNotFound : TextId.FailedToDownload),
-                                            textArea, Data.Enumerations.Color.LightRed, TextAlign.Left, 50, true);
-                                        AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 64, clientArea.Width, 7),
-                                            Data.Enumerations.Color.White, TextAlign.Center, 50, true);
-                                    });
-                                }
-                            }
-                        }, cancellationTokenSource.Token);
-                    }
-                    catch (Exception ex)
-                    {
-                        finished = true;
-                        httpClient?.Dispose();
-                        CleanUpTextsAndButtons();
-                        if (ex is TaskCanceledException && cancellationTokenSource.IsCancellationRequested)
-                        {
-                            noPatchAction?.Invoke();
-                        }
-                        else
-                        {
-                            AddText(GetText(TextId.FailedToDownload), textArea, Data.Enumerations.Color.LightRed);
-                            AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 64, clientArea.Width, 7), Data.Enumerations.Color.White, TextAlign.Center);
-                            clickHandler = noPatchAction;
-                        }
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                finished = true;
-
-                CleanUpTextsAndButtons();
-                if (ex is TaskCanceledException && cancellationTokenSource.IsCancellationRequested)
-                {
-                    noPatchAction?.Invoke();
-                }
-                else
-                {
-                    AddText(GetText(TextId.FailedToDownload), textArea, Data.Enumerations.Color.LightRed);
-                    AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 64, clientArea.Width, 7), Data.Enumerations.Color.White, TextAlign.Center);
-                    clickHandler = noPatchAction;
-                }
-            }
+            StartDownload(handler, version, textArea, closeAppAction, noPatchAction);
         });
         AddButton(ButtonType.No, clientArea.X + clientArea.Width / 2 + 8, clientArea.Y + 76, () =>
         {
@@ -604,6 +413,201 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
             handler?.Dispose();
             noPatchAction?.Invoke();
         });
+    }
+
+    void StartDownload(HttpClientHandler handler, string version, Rect textArea, Action<bool> closeAppAction, Action noPatchAction)
+    {
+        CleanUpTextsAndButtons();
+        AddText(string.Format(GetText(TextId.Downloading), version), new Rect(clientArea.X, clientArea.Y + 4, clientArea.Width, 7), Data.Enumerations.Color.LightGreen, TextAlign.Center);
+        AddSunkenBox(new Rect(clientArea.X + 3, clientArea.Y + 31, clientArea.Width - 6, 18));
+        var textProgressInBytes = AddText("", new Rect(clientArea.X + 54, clientArea.Y + 32 + 20, clientArea.Width - 58, 7), Data.Enumerations.Color.White, TextAlign.Right);
+        var textProgress = AddText("0%", new Rect(clientArea.X + 4, clientArea.Y + 32 + 20, 50, 7), Data.Enumerations.Color.White, TextAlign.Left, 51);
+        var progressBar = FillArea(new Rect(clientArea.X + 4, clientArea.Y + 32, 0, 16), Ambermoon.Render.Color.Green, 2);
+        filledAreas.Add(progressBar);
+        var cancellationTokenSource = new CancellationTokenSource();
+        var downloadClient = new SafeHttpClient(handler, true) { Timeout = TimeSpan.FromMinutes(60) }; // limit to 1h download time
+        var package = new MemoryStream();
+        long? totalSize = null;
+        float totalProgress = 0.0f;
+        long totalBytes = 0;
+        var statusCode = HttpStatusCode.OK;
+
+        static string MBString(long bytes)
+        {
+            return $"{bytes / (1024 * 1024)}.{Util.Floor((float)(bytes % (1024 * 1024)) / (1024 * 1024) * 10.0f)} MB";
+        }
+
+        lock (uiLock)
+        {
+            // added with the next update, not while the yes button is still processing its click
+            uiChanges.Enqueue(() =>
+            {
+                if (finished)
+                    return;
+
+                var button = AddButton(ButtonType.DisarmTrap, clientArea.X + clientArea.Width / 2 - UI.Button.Width / 2, clientArea.Y + 78, () =>
+                {
+                    cancellationTokenSource.Cancel();
+                }, 20, true);
+                button.Tooltip = GetText(TextId.AbortButton);
+                button.TooltipColor = Data.Enumerations.Color.LightRed;
+                button.TooltipOffset = new Position(0, -4);
+            });
+        }
+
+        // The progress handlers run on thread pool threads, maybe in parallel and out of order.
+        // They only update the display, the download is finished after awaiting it below.
+        var progress = new Progress<float>(value =>
+        {
+            lock (uiLock)
+            {
+                if (finished || value <= totalProgress)
+                    return;
+
+                float shownProgress = totalProgress = Math.Min(1.0f, value);
+
+                uiChanges.Enqueue(() =>
+                {
+                    progressBar.Resize(Util.Round((clientArea.Width - 8) * shownProgress), progressBar.Height);
+                    textProgress.SetText(renderView.TextProcessor.CreateText($"{Util.Round(shownProgress * 100.0f)}%"));
+                });
+            }
+        });
+        var progressInBytes = new Progress<long>(bytes =>
+        {
+            lock (uiLock)
+            {
+                if (finished || totalSize is not > 0 || bytes <= totalBytes)
+                    return;
+
+                totalBytes = bytes;
+
+                string sizeString = bytes switch
+                {
+                    < 1024 => $"{bytes} B",
+                    < 1024 * 1024 => $"{bytes / 1024} KB",
+                    _ => MBString(bytes)
+                };
+                string text = string.Format(GetText(TextId.Progress), sizeString, MBString(totalSize.Value));
+
+                uiChanges.Enqueue(() => textProgressInBytes.SetText(renderView.TextProcessor.CreateText(text)));
+            }
+        });
+
+        void Finish(Action newClickHandler, Action uiChange)
+        {
+            lock (uiLock)
+            {
+                finished = true;
+                clickHandler = newClickHandler;
+                uiChanges.Enqueue(uiChange);
+            }
+        }
+
+        void ShowError(TextId textId)
+        {
+            Finish(noPatchAction, () =>
+            {
+                CleanUpTextsAndButtons(true);
+                AddText(GetText(textId), textArea, Data.Enumerations.Color.LightRed, TextAlign.Left, 50, true);
+                AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 64, clientArea.Width, 7),
+                    Data.Enumerations.Color.White, TextAlign.Center, 50, true);
+            });
+        }
+
+        Task.Run(async () =>
+        {
+            bool completed = false;
+
+            try
+            {
+                completed = await downloadClient.DownloadAsync(release.DownloadUrl, package, progress, progressInBytes,
+                    size => totalSize = size, code => statusCode = code, cancellationTokenSource.Token);
+            }
+            catch (Exception ex)
+            {
+                if (!cancellationTokenSource.IsCancellationRequested)
+                    Console.WriteLine("Error downloading the new version: " + ex.Message);
+            }
+            finally
+            {
+                downloadClient.Dispose();
+            }
+
+            if (cancellationTokenSource.IsCancellationRequested)
+            {
+                package.Dispose();
+                Finish(null, () => noPatchAction?.Invoke());
+                return;
+            }
+
+            if (!completed)
+            {
+                package.Dispose();
+                ShowError(statusCode == HttpStatusCode.NotFound ? TextId.VersionNotFound : TextId.FailedToDownload);
+                return;
+            }
+
+            string packagePath;
+            long packageSize = package.Length;
+
+            try
+            {
+                packagePath = SavePackage(package);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("The downloaded version can't be used: " + ex.Message);
+                ShowError(TextId.FailedToDownload);
+                return;
+            }
+            finally
+            {
+                package.Dispose();
+            }
+
+            Finish(() => RunPatcher(packagePath, closeAppAction), () =>
+            {
+                buttons.ForEach(b => b?.Destroy());
+                buttons.Clear();
+                buttonBackgrounds.ForEach(b => b?.Delete());
+                buttonBackgrounds.Clear();
+                progressBar.Resize(clientArea.Width - 8, progressBar.Height);
+                textProgress.SetText(renderView.TextProcessor.CreateText(GetText(TextId.Done)));
+                string sizeString = MBString(packageSize);
+                textProgressInBytes.SetText(renderView.TextProcessor.CreateText(string.Format(GetText(TextId.Progress), sizeString, sizeString)));
+                AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 78, clientArea.Width, 7),
+                    Data.Enumerations.Color.White, TextAlign.Center, 50, true);
+            });
+        });
+    }
+
+    /// <summary>
+    /// Checks the size and checksum of the downloaded package and stores it in the update directory.
+    /// </summary>
+    string SavePackage(MemoryStream package)
+    {
+        if (release.Size > 0 && package.Length != release.Size)
+            throw new InvalidDataException($"The size is {package.Length} bytes instead of {release.Size} bytes.");
+
+        if (release.Sha256 != null)
+        {
+            package.Position = 0;
+            string hash = Convert.ToHexString(SHA256.HashData(package));
+
+            if (!string.Equals(hash, release.Sha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("The checksum does not match.");
+        }
+
+        CleanUpUpdateFiles();
+        Directory.CreateDirectory(UpdateDirectory);
+        string packagePath = Path.Combine(UpdateDirectory, GetPatchFileName());
+        package.Position = 0;
+
+        using var file = File.Create(packagePath);
+        package.CopyTo(file);
+
+        return packagePath;
     }
 
     Render.Color GetPaletteColor(byte colorIndex)
@@ -703,11 +707,11 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
     /// <summary>
     /// Newest published release with a package for this platform, null if there is none.
     /// </summary>
-    static (Version Version, string DownloadUrl)? FindNewestRelease(string releasesJson)
+    static ReleasePackage FindNewestRelease(string releasesJson)
     {
         using var document = JsonDocument.Parse(releasesJson);
         string fileName = GetPatchFileName();
-        (Version Version, string DownloadUrl)? newestRelease = null;
+        ReleasePackage newestRelease = null;
 
         foreach (var release in document.RootElement.EnumerateArray())
         {
@@ -721,7 +725,7 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
 
             var version = new Version(int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value), int.Parse(match.Groups[3].Value));
 
-            if (newestRelease != null && version <= newestRelease.Value.Version)
+            if (newestRelease != null && version <= newestRelease.Version)
                 continue;
 
             // a release whose package for this platform is missing (e.g. still uploading) is skipped
@@ -729,7 +733,13 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
             {
                 if (asset.GetProperty("name").GetString() == fileName)
                 {
-                    newestRelease = (version, asset.GetProperty("browser_download_url").GetString());
+                    // GitHub provides the checksum as "sha256:<hex>"
+                    string digest = asset.TryGetProperty("digest", out var digestProperty) && digestProperty.ValueKind == JsonValueKind.String
+                        ? digestProperty.GetString() : null;
+                    string sha256 = digest != null && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? digest[7..] : null;
+                    long size = asset.TryGetProperty("size", out var sizeProperty) && sizeProperty.ValueKind == JsonValueKind.Number
+                        ? sizeProperty.GetInt64() : 0;
+                    newestRelease = new(version, asset.GetProperty("browser_download_url").GetString(), size, sha256);
                     break;
                 }
             }
@@ -877,37 +887,97 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
 
     }
 
-    void WriteAndRunInstaller(string downloadPath, Action<bool> resultHandler)
+    /// <summary>
+    /// Temporary directory for the downloaded package and the patcher of the new version.
+    /// </summary>
+    static string UpdateDirectory
+    {
+        get
+        {
+            // per user, as the temp directory might be shared (e.g. /tmp on Linux)
+            string userName = string.Concat(Environment.UserName.Where(c => char.IsAsciiLetterOrDigit(c) || c == '-' || c == '_'));
+            return Path.Combine(Path.GetTempPath(), "Ambermoon.net-update-" + userName);
+        }
+    }
+
+    /// <summary>
+    /// Removes the files of the last update. Files which are still in use are kept until the next time.
+    /// </summary>
+    public static void CleanUpUpdateFiles()
     {
         try
         {
-            var installDirectory = Configuration.ExecutableDirectoryPath;
-            StartPatcher(patcherPath, $"\"{downloadPath}\" \"{installDirectory}\"");
-            resultHandler?.Invoke(true);
+            if (Directory.Exists(UpdateDirectory))
+                Directory.Delete(UpdateDirectory, true);
+        }
+        catch
+        {
+            // e.g. the patcher is still running
+        }
+    }
+
+    void RunPatcher(string packagePath, Action<bool> resultHandler)
+    {
+        string installDirectory = Configuration.ExecutableDirectoryPath;
+        string newPatcherPath = null;
+
+        // The patcher of the new version is preferred. It has the newest fixes and also updates the installed patcher.
+        try
+        {
+            newPatcherPath = ExtractPatcher(packagePath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Unable to write or start the patcher script. Please update the game manually.");
-            Console.WriteLine(ex.Message);
-            CleanUpTextsAndButtons(true);
-            AddText(GetText(TextId.FailedToPatch),
-                new Rect(clientArea.X + 4, clientArea.Y + 18, clientArea.Width - 8, 42), Data.Enumerations.Color.LightRed, TextAlign.Left, 50, true);
-            AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 64, clientArea.Width, 7),
-                Data.Enumerations.Color.White, TextAlign.Center, 50, true);
-            clickHandler = () => resultHandler?.Invoke(false);
+            Console.WriteLine("Unable to extract the patcher of the new version: " + ex.Message);
         }
 
-        static void StartPatcher(string fileName, string args)
+        foreach (var path in new[] { newPatcherPath, patcherPath })
+        {
+            if (path == null)
+                continue;
+
+            try
+            {
+                StartPatcher(path, packagePath, installDirectory, needsElevation);
+                resultHandler?.Invoke(true);
+                return;
+            }
+            catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
+            {
+                Console.WriteLine("The patcher was not allowed to run with admin rights.");
+                break; // don't ask again for the other patcher
+            }
+            catch (Exception ex)
+            {
+                // e.g. the temp directory is mounted with noexec on Linux
+                Console.WriteLine($"Unable to start the patcher \"{path}\": {ex.Message}");
+            }
+        }
+
+        Console.WriteLine("Please update the game manually.");
+        CleanUpTextsAndButtons();
+        AddText(GetText(TextId.FailedToPatch),
+            new Rect(clientArea.X + 4, clientArea.Y + 18, clientArea.Width - 8, 42), Data.Enumerations.Color.LightRed);
+        AddText(GetText(TextId.ContinueWithClick), new Rect(clientArea.X, clientArea.Y + 64, clientArea.Width, 7),
+            Data.Enumerations.Color.White, TextAlign.Center);
+        clickHandler = () => resultHandler?.Invoke(false);
+
+        static void StartPatcher(string fileName, string packagePath, string installDirectory, bool elevate)
         {
             var proc = new Process();
             proc.StartInfo.FileName = fileName;
-            proc.StartInfo.Arguments = args;
+            // ArgumentList quotes and escapes them correctly (e.g. a path like "D:\")
+            proc.StartInfo.ArgumentList.Add(packagePath);
+            proc.StartInfo.ArgumentList.Add(installDirectory);
 
             if (OperatingSystem.IsWindows())
             {
-                // run as admin, the game might be installed in a protected folder
+                // Shell execute gives the patcher its own console window. Admin rights are only requested
+                // if the game is installed in a protected folder (e.g. the program files).
                 proc.StartInfo.UseShellExecute = true;
-                proc.StartInfo.Verb = "runas";
+
+                if (elevate)
+                    proc.StartInfo.Verb = "runas";
             }
             else
             {
@@ -919,5 +989,56 @@ internal class Patcher(IGameRenderView renderView, string patcherPath, TextureAt
 
             proc.Start();
         }
+    }
+
+    /// <summary>
+    /// Extracts the patcher from the downloaded package into the update directory.
+    /// Returns null if the package doesn't contain it.
+    /// </summary>
+    static string ExtractPatcher(string packagePath)
+    {
+        string patcherFileName = OperatingSystem.IsWindows() ? "AmbermoonPatcher.exe" : "AmbermoonPatcher";
+        string targetPath = Path.Combine(Path.GetDirectoryName(packagePath), patcherFileName);
+        using var stream = File.OpenRead(packagePath);
+
+        static string NormalizeName(string name)
+        {
+            name = name.Replace('\\', '/');
+
+            while (name.StartsWith("./"))
+                name = name[2..];
+
+            return name;
+        }
+
+        if (packagePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+        {
+            using var zip = new ZipArchive(stream);
+            var entry = zip.Entries.FirstOrDefault(entry => NormalizeName(entry.FullName) == patcherFileName);
+
+            if (entry == null)
+                return null;
+
+            entry.ExtractToFile(targetPath, true);
+
+            return targetPath;
+        }
+
+        using var gzip = new GZipStream(stream, CompressionMode.Decompress);
+        using var tar = new TarReader(gzip);
+        TarEntry tarEntry;
+
+        while ((tarEntry = tar.GetNextEntry()) != null)
+        {
+            if ((tarEntry.EntryType == TarEntryType.RegularFile || tarEntry.EntryType == TarEntryType.V7RegularFile) &&
+                NormalizeName(tarEntry.Name) == patcherFileName)
+            {
+                tarEntry.ExtractToFile(targetPath, true);
+
+                return targetPath;
+            }
+        }
+
+        return null;
     }
 }

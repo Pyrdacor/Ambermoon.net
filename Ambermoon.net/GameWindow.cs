@@ -1626,6 +1626,9 @@ class GameWindow(string id = "MainWindow") : IContextProvider, IScenarioScriptHo
 #endif
                 var cursor = new Render.Cursor(renderView, gameData.CursorHotspots, textureAtlasManager);
 
+                // downloaded package and patcher of the last update
+                Patcher.CleanUpUpdateFiles();
+
                 string patcherPath = Path.Combine(Configuration.ExecutableDirectoryPath, "AmbermoonPatcher");
 
                 if (OperatingSystem.IsWindows())
