@@ -1,6 +1,13 @@
 Version 1.17
 ============
 
+- Patcher: The newest version is taken from the GitHub releases
+- Patcher: The downloaded package is checked (size and SHA-256 checksum) before it is installed
+- Patcher: The files are only replaced after the whole package was extracted, a failed update keeps the old version
+- Patcher: All files of the package are updated, the patcher of the new version installs the update
+- Patcher: Admin rights are only requested if the game folder is not writable (e.g. in Program Files on Windows), updates are now also offered there
+- Patcher: The game is restarted without admin rights after the update
+- Patcher: The log file AmbermoonPatcher.log in the game folder shows the steps of the update and why an update failed
 - 3D: The eye height in the immersive mode is a bit higher and the field of view was adjusted
 - Android: Fixed the touch positions on some devices (e.g. Samsung tablets with the Game Optimizing Service)
 - New option 'Realistic lighting' (active by default, on the graphics page of the options)
